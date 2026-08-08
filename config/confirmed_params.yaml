@@ -1,0 +1,112 @@
+engine.dt:
+  description: Simulation timestep
+  name: engine.dt
+  source: default
+  status: confirmed
+  unit: s
+  value: 0.01
+engine.t_end:
+  description: Simulation end time
+  name: engine.t_end
+  source: default
+  status: confirmed
+  unit: s
+  value: 10.0
+engine.target_mdot_total:
+  description: Target total mass flow for control
+  name: engine.target_mdot_total
+  source: user
+  status: confirmed
+  unit: kg/s
+  value: 0.25
+grain.length_m:
+  description: Fuel grain length
+  name: grain.length_m
+  source: user
+  status: confirmed
+  unit: m
+  value: 0.25
+grain.outer_diameter_m:
+  description: Grain outer diameter
+  name: grain.outer_diameter_m
+  source: user
+  status: confirmed
+  unit: m
+  value: 0.05
+grain.port_diameter_m:
+  description: Initial port diameter
+  name: grain.port_diameter_m
+  source: user
+  status: confirmed
+  unit: m
+  value: 0.011
+grain.regression_a:
+  description: Marxman coefficient a
+  name: grain.regression_a
+  source: literature
+  status: confirmed
+  unit: SI
+  value: 9.39e-05
+grain.regression_n:
+  description: Marxman exponent n
+  name: grain.regression_n
+  source: literature
+  status: confirmed
+  unit: '-'
+  value: 0.5
+grain.rho_paraffin:
+  description: Paraffin density
+  name: grain.rho_paraffin
+  source: literature
+  status: confirmed
+  unit: kg/m3
+  value: 900.0
+nozzle.chamber_diameter_m:
+  description: Chamber diameter
+  name: nozzle.chamber_diameter_m
+  source: user
+  status: confirmed
+  unit: m
+  value: 0.05
+nozzle.conv_half_angle_deg:
+  description: Convergence angle
+  name: nozzle.conv_half_angle_deg
+  source: user
+  status: confirmed
+  unit: deg
+  value: 45.0
+nozzle.div_half_angle_deg:
+  description: Divergence angle
+  name: nozzle.div_half_angle_deg
+  source: user
+  status: confirmed
+  unit: deg
+  value: 15.0
+nozzle.exit_diameter_m:
+  description: Exit diameter
+  name: nozzle.exit_diameter_m
+  source: user
+  status: confirmed
+  unit: m
+  value: 0.032
+nozzle.opt.chamber_temp_k:
+  description: Chamber temperature
+  name: nozzle.opt.chamber_temp_k
+  source: literature
+  status: confirmed
+  unit: K
+  value: 3100.0
+nozzle.opt.gamma:
+  description: Specific heat ratio
+  name: nozzle.opt.gamma
+  source: literature
+  status: confirmed
+  unit: '-'
+  value: 1.24
+nozzle.throat_diameter_m:
+  description: Throat diameter
+  name: nozzle.throat_diameter_m
+  source: user
+  status: confirmed
+  unit: m
+  value: 0.013

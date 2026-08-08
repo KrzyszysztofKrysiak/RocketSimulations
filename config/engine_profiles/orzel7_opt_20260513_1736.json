@@ -1,0 +1,75 @@
+{
+  "name": "ORZEŁ 7",
+  "version": "v2.25 — HP Supersonic Profile",
+  "propulsion": {
+    "engine_type": "Blow-down Hybrid (Al 6082-T6)",
+    "oxidizer": "N2O",
+    "fuel": "Paraffin SP-1a",
+    "initial_pressure_bar": 31.51,
+    "target_burn_time_s": 3.5,
+    "OF_ratio": 7.0,
+    "c_star_ms": 1500.0,
+    "T_gas_K": 3100.0
+  },
+  "grain": {
+    "length_mm": 179.99,
+    "outer_diameter_mm": 53.0,
+    "initial_port_diameter_mm": 11.0,
+    "density_kgm3": 900.0,
+    "regression_a": 0.000155,
+    "regression_n": 0.5,
+    "comment": "v2.25 Precision Optimized (O/F 6.5, Isp 228s, Safe DP 6.6b)"
+  },
+  "nozzle": {
+    "throat_diameter_mm": 16.0,
+    "exit_diameter_mm": 32.0,
+    "d_inlet_mm": 25.0,
+    "l_conv_mm": 12.0,
+    "l_div_mm": 41.0,
+    "convergence_half_angle_deg": 45.0,
+    "divergence_half_angle_deg": 15.0
+  },
+  "tank": {
+    "volume_L": 5.8,
+    "oxidizer_mass_kg": 3.0,
+    "initial_temperature_K": 303.15,
+    "gamma_N2O": 1.3,
+    "comment": "Optimized 75mm diameter tank (L=1.45m, True Physics Verified)"
+  },
+  "structure": {
+    "tube_material": "Al6082-T6",
+    "tube_od_mm": 60.0,
+    "tube_id_mm": 57.0,
+    "wall_thickness_mm": 1.5,
+    "liner_thickness_mm": 2.0,
+    "sigma_yield_MPa": 276.0,
+    "liner_alpha_m2s": 1.42e-07
+  },
+  "ignition_sequence": {
+    "tau_ignition_s": 0.3,
+    "tau_pre_chamber_s": 1.0,
+    "alpha_pre_chamber": 0.35,
+    "tau_post_chamber_s": 0.25,
+    "T_ox_inject_K": 283.0
+  },
+  "simulation": {
+    "dt": 0.005,
+    "igniter_tau": 0.3
+  },
+  "_optimization_metadata": {
+    "generated_by": "optimize_runner.py (scipy)",
+    "base_profile": "orzel7",
+    "is_example_config": true,
+    "do_not_use_as_sot": true,
+    "metrics": {
+      "total_impulse_Ns": 5440.2,
+      "peak_pc_bar": 30.57,
+      "avg_isp_s": 227.94,
+      "avg_of": 6.2711,
+      "burn_time_s": 6.76,
+      "peak_thrust_N": 884.3,
+      "structural_sf": 4.751,
+      "required_cda_mm2": 5.0329
+    }
+  }
+}

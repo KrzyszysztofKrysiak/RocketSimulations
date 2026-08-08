@@ -1,0 +1,77 @@
+{
+  "name": "ORZEŁ 7",
+  "version": "v3.0 — 60mm Sprint (O/F 6.0, Showerhead 3/8 BSP)",
+  "propulsion": {
+    "engine_type": "Blow-down Hybrid (Al 6082-T6)",
+    "oxidizer": "N2O",
+    "fuel": "Paraffin SP-1a",
+    "initial_pressure_bar": 35.0,
+    "target_burn_time_s": 4.8,
+    "OF_ratio": 6.0,
+    "c_star_ms": 1540.0,
+    "T_gas_K": 3100.0
+  },
+  "grain": {
+    "length_mm": 152.0,
+    "outer_diameter_mm": 53.0,
+    "initial_port_diameter_mm": 11.0,
+    "density_kgm3": 900.0,
+    "regression_a": 0.155e-3,
+    "regression_n": 0.5,
+    "comment": "BATES, OD=53mm (ID_komory 57mm - 2x liner 2mm), L=102mm, m=0.193kg"
+  },
+  "nozzle": {
+    "throat_diameter_mm": 16.0,
+    "exit_diameter_mm": 32.0,
+    "d_inlet_mm": 25.0,
+    "l_conv_mm": 12.0,
+    "l_div_mm": 41.0,
+    "convergence_half_angle_deg": 45.0,
+    "divergence_half_angle_deg": 15.0
+  },
+  "tank": {
+    "volume_L": 3.57,
+    "oxidizer_mass_kg": 1.5,
+    "ullage_fraction": 0.40,
+    "initial_temperature_K": 303.15,
+    "gamma_N2O": 1.30,
+    "comment": "Drop-in tank OD56/ID53mm, L=1618mm. Blowdown: 65->32 bar (adiabatic gamma=1.3)"
+  },
+  "injector": {
+    "type": "showerhead",
+    "Cd": 0.65,
+    "A_orifice_mm2": 6.92,
+    "n_holes": 6,
+    "d_hole_mm": 1.48,
+    "plumbing_size": "3/8 BSP",
+    "plumbing_id_mm": 9.525,
+    "plumbing_length_mm": 50,
+    "v_fluid_ms": 4.37,
+    "delay_ms": 11.4,
+    "comment": "Miedziana nakretka 3/8 BSP nawiercona w krzyzowy wzorzec"
+  },
+  "structure": {
+    "tube_material": "Al6082-T6",
+    "tube_od_mm": 60.0,
+    "tube_id_mm": 57.0,
+    "wall_thickness_mm": 1.5,
+    "liner_thickness_mm": 2.0,
+    "sigma_yield_MPa": 276.0,
+    "liner_alpha_m2s": 1.42e-7,
+    "tank_od_mm": 56.0,
+    "tank_id_mm": 53.0,
+    "tank_length_mm": 1618.0,
+    "comment": "Komora OD60/ID57, zbiornik drop-in OD56/ID53 z oring centrujecym"
+  },
+  "ignition_sequence": {
+    "tau_ignition_s": 0.20,
+    "tau_pre_chamber_s": 0.5,
+    "alpha_pre_chamber": 0.35,
+    "tau_post_chamber_s": 0.25,
+    "T_ox_inject_K": 283.0
+  },
+  "simulation": {
+    "dt": 0.005,
+    "igniter_tau": 0.2
+  }
+}

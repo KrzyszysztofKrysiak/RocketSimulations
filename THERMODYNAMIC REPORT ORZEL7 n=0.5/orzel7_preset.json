@@ -1,0 +1,21 @@
+{
+  "name": "ORZEŁ 7",
+  "version": "v1.0 — Static Fire Configuration",
+  "fuel_density_kg_m3": 900.0,
+  "grain_OD_mm": 54.5,
+  "grain_ID_mm": 10.0,
+  "grain_length_mm": 250.0,
+  "regression_a": 0.000155,
+  "regression_n": 0.5,
+  "oxidizer": "N2O",
+  "ox_injection_temp_K": 283.0,
+  "prechamber_length_mm": 50.0,
+  "prechamber_diam_mm": 54.5,
+  "postchamber_length_mm": 50.0,
+  "postchamber_diam_mm": 54.5,
+  "nozzle_inlet_diam_mm": 25.0,
+  "nozzle_conv_height_mm": 12.0,
+  "nozzle_exit_diam_mm": 32.0,
+  "nozzle_div_height_mm": 41.0,
+  "nozzle_throat_diam_mm": 13.0
+}

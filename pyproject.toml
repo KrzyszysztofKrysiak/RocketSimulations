@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mathsim"
+version = "0.1.0"
+description = "Math Simulations — AI-driven aerospace engine design & optimization platform"
+requires-python = ">=3.11"
+dependencies = [
+    # Core scientific
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "sympy>=1.13",
+    "pandas>=2.2",
+    "pint>=0.23",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "pydantic>=2.6",
+    # Engine simulation
+    "rocketcea>=1.2",
+    # AI/ML
+    "scikit-learn>=1.4",
+    "scikit-optimize>=0.10",
+    "torch>=2.2",
+    "deap>=1.4",
+    # IoT
+    "paho-mqtt>=2.1",
+    "pyserial>=3.5",
+    # Visualization
+    "plotly>=5.20",
+    "dash>=2.16",
+    "flask>=3.0",
+    "kaleido>=0.2",
+    # Utils
+    "structlog>=24.1",
+    # Dev / notebooks
+    "jupyter>=1.0",
+    "ipykernel>=6.29",
+]
+
+[project.optional-dependencies]
+matlab = ["matlabengine==25.2"]
+influx = ["influxdb-client>=1.40"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "black>=24.0", "ruff>=0.3"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mathsim*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

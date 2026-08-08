@@ -1,0 +1,12 @@
+
+================================================
+   ENGINE PERFORMANCE: orzel7                  
+================================================
+  Total Impulse : 5329.4 N.s  (L)
+  Burn Time     : 5.27 s
+  Peak Thrust   : 1112.3 N
+  Avg Thrust    : 1010.3 N
+  Avg Isp       : 232.2 s
+  Avg O/F       : 7.214
+  Avg Pc        : 34.6 bar
+  Peak Pc       : 37.9 bar
