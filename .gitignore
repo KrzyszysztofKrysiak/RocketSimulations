@@ -43,3 +43,8 @@ data/
 results/
 reports/
 cad_exports/
+.venv*/
+__pycache__/
+*.pyc
+*.egg-info/
+release/out/

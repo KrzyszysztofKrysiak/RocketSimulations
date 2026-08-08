@@ -1,0 +1,65 @@
+# Rejestr ryzyk ZORZA (ekstrakcja ClickUp 2026-08-08; zrodlo tresci: plan §8).
+# Status: otwarte | mitygowane | zamkniete. Przeglad co tydzien na spotkaniu.
+
+- id: R1
+  opis: "Zbiornik po odmowie SpaceForest — brak wykonawcy na sciezce krytycznej"
+  wplyw: krytyczny
+  wlasciciel: wlasciciel projektu
+  status: otwarte
+  mitygacja: "3 warianty z jednego przelacznika w params; rekomendacja: Al zbiornik-korpus (CNC); zapytania rownolegle Techplast/SAFER/ILOT"
+
+- id: R2
+  opis: "Wybor O/F i przeprojektowanie ziarna (port 27 -> 30-32 mm)"
+  wplyw: wysoki
+  wlasciciel: zespol napedu
+  status: mitygowane
+  mitygacja: "sweep CEA O/F 3.5-6.5 w Fazie 2; decyzja D-001"
+
+- id: R3
+  opis: "Wspolczynniki regresji parafiny nieznane (czas wypalenia 6-11 s); Gox0 przy granicy zalewania"
+  wplyw: "krytyczny (bezpieczenstwo: ogon utleniaczowy)"
+  wlasciciel: zespol napedu
+  status: otwarte
+  mitygacja: "A-REG w verify/assumptions.yaml; obwiednia najgorszego przypadku w asercji; proba statyczna kalibruje"
+
+- id: R4
+  opis: "Brak zrodla parafiny"
+  wplyw: sredni
+  wlasciciel: zakupy
+  status: otwarte
+  mitygacja: "Z-003; wybor gatunku wg raportu ziarna (analiza §9)"
+
+- id: R5
+  opis: "Rozbieznosc prognoz ciagu 490 N (SpaceForest) vs 600-800 N (analiza)"
+  wplyw: sredni (TWR na wyrzutni, wymog 30 m/s)
+  wlasciciel: zespol napedu
+  status: mitygowane
+  mitygacja: "raport wrazliwosci w Fazie 2; dluga wyrzutnia; opcja doladowania (D-OPEN-DOL)"
+
+- id: R6
+  opis: "L/D 42.5: gietnosc i precesja (rezonans roll-pitch przy 32-77 obr/min; precedens Stratos III)"
+  wplyw: krytyczny (utrata rakiety)
+  wlasciciel: zespol struktury
+  status: otwarte
+  mitygacja: "modul aeroelastyczny Faza 4; wspolosiowosc statecznikow +-0.1 stopnia; wariant zbiornik-korpus skraca kadlub"
+
+- id: R7
+  opis: "Licencja repo nieustalona przed upublicznieniem"
+  wplyw: niski
+  wlasciciel: wlasciciel projektu
+  status: otwarte
+  mitygacja: "D-OPEN-R7"
+
+- id: R8
+  opis: "Atest stopu komory i potwierdzenie sztywnosci laminatu CFRP 2 mm"
+  wplyw: wysoki
+  wlasciciel: zespol struktury
+  status: otwarte
+  mitygacja: "Z-005 z atestem; pomiar sztywnosci probki przed Faza 4"
+
+- id: R9
+  opis: "Tabela lepkosci N2O robocza (CoolProp nie ma modelu transportowego)"
+  wplyw: niski (dp rury ~0.1 bar/m)
+  wlasciciel: zespol napedu
+  status: mitygowane
+  mitygacja: "A-VISC; szerokie pasmo testu do czasu przypiecia ESDU 91022"

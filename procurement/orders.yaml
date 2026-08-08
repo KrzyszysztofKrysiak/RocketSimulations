@@ -1,0 +1,54 @@
+# Tablica zakupow — JEDYNE zrodlo prawdy zakupow (ekstrakcja ClickUp 2026-08-08).
+# Warstwa koordynacji wylacznie CZYTA ten plik. Statusy: planowane | zapytanie |
+# zamowione | dostarczone | zablokowane.
+
+- id: Z-001
+  co: "Armatura linii N2O: rurka 1/2\" x 0.049\" 316L (lub 12x1), zlaczki, zawor glowny Kv>=2 zamykalny zdalnie, zawor zwrotny, filtr 100 um, zawor zrzutu"
+  dostawca: "JTW (Rzeszow) — wstepna umowa"
+  bom: [3210, 3230]
+  status: planowane
+  needed_by: "przed zimnym przeplywem"
+  koszt: TBD
+  uwagi: "pytania do JTW w ~/ANALIZA_ZORZA_NAPED_N2O_2026-08-08.md sekcja 4; uszczelnienia zgodne z N2O (EPDM/PTFE), zero smarow weglowodorowych"
+
+- id: Z-002
+  co: "Butla N2O przemyslowa + odbior"
+  dostawca: "Intergases"
+  bom: [6110]
+  status: planowane
+  needed_by: "przed zimnym przeplywem N2O"
+  koszt: TBD
+  uwagi: "potwierdzic telefonicznie: rurka syfonowa TAK/NIE, gwint zaworu, czystosc"
+
+- id: Z-003
+  co: "Parafina (gatunek do hybryd, temperatura topnienia wg raportu ziarna) + sadza ~1%"
+  dostawca: "TBD — BRAK ZRODLA (decyzja R4)"
+  bom: [3410]
+  status: zablokowane
+  needed_by: "przed odlaniem ziarna do proby statycznej"
+  koszt: TBD
+
+- id: Z-004
+  co: "Zbiornik utleniacza — wariant wg decyzji R1 (Al zbiornik-korpus 6061-T6 OD64x2.0 rekomendowany / COPV u wykonawcy)"
+  dostawca: "TBD: zaklad CNC / Techplast / SAFER / Lukasiewicz-ILOT (SpaceForest ODMOWIL 2026-06-23)"
+  bom: [3110]
+  status: zapytanie
+  needed_by: "sciezka krytyczna — blokuje probe statyczna w konfiguracji lotnej"
+  koszt: TBD
+  uwagi: "zapytanie MUSI zawierac poprawki z analizy: burst 3xMEOP dla kompozytu, SAE-8 na dolnej dennicy, relief, proof 127.5 bar z protokolem, tolerancja OD"
+
+- id: Z-005
+  co: "Rura komory Al 6061-T6 lub 6082-T6 ID57/OD60 Z ATESTEM stopu + material plyty wtryskiwacza (stal nierdzewna)"
+  dostawca: TBD
+  bom: [3510, 3220]
+  status: planowane
+  needed_by: "przed proba hydro komory (68 bar)"
+  koszt: TBD
+
+- id: Z-006
+  co: "Ablator komory wstepnej i dopalania 3-4 mm (fenol-celuloza / fenol-krzemionka / EPDM+krzemionka)"
+  dostawca: TBD
+  bom: [3520]
+  status: planowane
+  needed_by: "przed proba statyczna"
+  koszt: TBD
