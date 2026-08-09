@@ -14,10 +14,28 @@
 
 ```bash
 make venv              # python3 -m venv .venv && pip install -e ./sim[dev]
-make test              # 80 testów: sim/ + tor bezpieczeństwa verify/ + cad/
+make test              # 136 testów: sim/ + tor bezpieczeństwa verify/ + cad/
 make feed-report       # raport układu zasilania (XLSX + MD) do release/out/
 make port-sensitivity  # raport wrażliwości średnicy portu (D-009)
+make engine            # silnik jako lokalne API na 127.0.0.1:8765
+make cad               # komplet rysunków (STEP + STL + DXF + manifest SHA-256)
 ```
+
+## Aplikacja desktopowa — dla inżynierów, którzy nie chcą instalować Pythona
+
+System symulacyjny ma teraz **program do ściągnięcia** (decyzja D-010): Windows
+`.exe` i macOS `.dmg`, z całym silnikiem w środku — CoolProp, NASA CEA i CadQuery
+są w paczce, nic nie trzeba instalować.
+
+Co można w nim zrobić: **wpisywać wartości zmiennych niezamrożonych** (63 z 80
+wielkości projektu), **nadawać statusy** i **wyeksportować komplet rysunków do
+CAD** jednym przyciskiem. Wielkości zamrożone (dysza ⌀13 mm, rura komory
+ID57/OD60, płatowiec OD64) i pochodne są zablokowane **w silniku**, nie tylko
+w interfejsie — próba zmiany kończy się odmową z podaniem powodu.
+
+Paczki: **[Releases w `PadraigShiverse/ZORZA`](https://github.com/PadraigShiverse/ZORZA/releases)**.
+Kod aplikacji (`desktop/`, `src/`) żyje tam, bo jest wspólny z landingiem koła;
+tutaj jest lustro **silnika**, czyli tego, co liczy.
 
 Wymagania: Python ≥ 3.12 (CoolProp, cea, CadQuery, pint, pydantic, PyYAML,
 openpyxl — instaluje `make venv`).
@@ -65,14 +83,14 @@ i Barrowmana, rejestr założeń (`assumptions.yaml`) i granic ważności
 
 | Dokument | Treść |
 |---|---|
-| `PLAN_ZORZA_SYSTEM_SYMULACYJNY_2026-08-08.md` | Plan całości (wersja G, po 2 audytach + stan implementacji) |
+| `PLAN_ZORZA_SYSTEM_SYMULACYJNY_2026-08-08.md` | Plan całości (wersja H — desktop-first, po 2 audytach + stan implementacji) |
 | `DANE_WALIDACYJNE_FAZA2_2026-08-09.md` | Dane walidacyjne Fazy 2 z proweniencją (CEA vs UKZN, NHNE vs Waxman, blowdown vs ZK Test 1, pasmo regresji, flooding) |
 | `Engineering-Reports/PORT_SENSITIVITY.md` | Raport wrażliwości średnicy portu → decyzja D-009 |
 | `ANALIZA_ZORZA_NAPED_N2O_2026-08-08.md` | Analiza napędu, zasilania N2O, zawodów, odzysku i ziarna (12 agentów + 2 weryfikatorów + odpowiedź SpaceForest) |
 | `AUDYT_ROCKETSIMULATIONS_2026-08-08.md` | Audyt krzyżowy TEGO repo — co przeżyło weryfikację, co obalone |
 | `RAPORT_IMPLEMENTACYJNY_ZORZA_2026-08-08.md` | Stan kodu na main (PR #1–#2, testy, cross-checki) |
 | `EKSTRAKCJA_CLICKUP_2026-08-08.md` | Warstwa koordynacji zespołu (git = źródło prawdy) |
-| `decisions.md` / `risks.yaml` / `templates/` | Rejestr decyzji D-001–D-009, ryzyka R1–R9, szablony operacyjne (build manual, SOP tankowania, raport) |
+| `decisions.md` / `risks.yaml` / `templates/` | Rejestr decyzji D-001–D-012, ryzyka R1–R9, szablony operacyjne (build manual, SOP tankowania, raport) |
 
 ## Materiały archiwalne — UWAGA
 
@@ -94,5 +112,5 @@ pochodzenia.
 Źródłem prawdy rozwoju jest `PadraigShiverse/ZORZA` (monorepo z landingiem
 i zakładką SIMULATION). To repo jest synchronizowanym lustrem rdzenia —
 zmiany inżynierskie robi się TAM, a tu trafiają przy kolejnych
-synchronizacjach. Ostatnia synchronizacja: **2026-08-09** (stan po PR #9,
-80 testów zielonych).
+synchronizacjach. Ostatnia synchronizacja: **2026-08-09** (stan po PR #14 — aplikacja
+desktopowa, rejestr statusów parametrów, eksport CAD; 136 testów zielonych).

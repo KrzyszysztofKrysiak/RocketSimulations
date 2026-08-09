@@ -84,6 +84,54 @@ def _decisions(repo: Path) -> list[dict]:
     return rows
 
 
+def _policz_testy(repo: Path) -> int:
+    """Liczy funkcje testowe w repozytorium.
+
+    Wczesniej ta liczba byla WPISANA NA SZTYWNO (43) i po kazdej fali prac
+    klamala na pulpicie. Liczymy definicje `def test_` — testy parametryzowane
+    rozwijaja sie na wiecej przypadkow, wiec ta liczba jest DOLNYM oszacowaniem,
+    co jest bezpieczniejsze niz zawyzanie.
+    """
+    total = 0
+    for katalog in ("sim/tests", "verify/tests", "cad/tests"):
+        sciezka = repo / katalog
+        if not sciezka.exists():
+            continue
+        for plik in sorted(sciezka.rglob("test_*.py")):
+            total += len(re.findall(
+                r"^def test_", plik.read_text(encoding="utf-8"), re.MULTILINE))
+    return total
+
+
+def _zmergowane_pr(repo: Path) -> list[int]:
+    """Numery zmergowanych PR-ow — z historii gita, a gdy jej nie ma, z poprzednio
+    wygenerowanego pliku.
+
+    Historii gita brakuje w dwoch realnych sytuacjach: w spakowanej aplikacji
+    (zasoby nie niosa `.git`) i w CI przy plytkim klonie. Bez zapasowego zrodla
+    lista cicho robi sie pusta, a szuflada „Wydania" w aplikacji — pusta bez
+    slowa wyjasnienia. Git zawsze wygrywa, gdy jest dostepny.
+    """
+    import subprocess
+
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo), "log", "--merges", "--pretty=%s"],
+            capture_output=True, text=True, timeout=10, check=False).stdout
+    except Exception:
+        out = ""
+    numery = {int(m) for m in re.findall(r"Merge pull request #(\d+)", out)}
+    if numery:
+        return sorted(numery)
+
+    poprzedni = repo / "public" / "data" / "sim" / "dashboard.json"
+    try:
+        zapisane = json.loads(poprzedni.read_text(encoding="utf-8"))["meta"]["merged_prs"]
+        return sorted({int(n) for n in zapisane})
+    except Exception:
+        return []
+
+
 def build_dashboard(params: Params, repo_root: str | Path) -> dict:
     repo = Path(repo_root)
     results = build_default_dag().run(params)
@@ -205,8 +253,8 @@ def build_dashboard(params: Params, repo_root: str | Path) -> dict:
         "meta": {
             "vehicle": params.raw["meta"]["vehicle"],
             "revision": params.raw["meta"]["revision"],
-            "tests_passed": 43,
-            "merged_prs": [1, 2, 3, 4],
+            "tests_passed": _policz_testy(repo),
+            "merged_prs": _zmergowane_pr(repo),
             "sources": "params/zorza-mk1.yaml + bom/ + procurement/ + docs/ + verify/ (git = zrodlo prawdy)",
         },
         "design_point": {

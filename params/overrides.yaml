@@ -1,0 +1,3 @@
+# Nadpisania wartosci parametrow (wpisywane w aplikacji).
+# Zrodlo prawdy zostaje w params/zorza-mk1.yaml — to jest warstwa na wierzchu.
+overrides: {}

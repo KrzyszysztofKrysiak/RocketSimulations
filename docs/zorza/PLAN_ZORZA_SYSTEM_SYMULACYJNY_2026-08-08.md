@@ -1,6 +1,8 @@
 # PLAN WSTĘPNEJ IMPLEMENTACJI SYSTEMU SYMULACYJNEGO ZORZA
 
-Wersja: 2026-08-08-G (F + KONSOLIDACJA torów: sekcja 9 „Tor WWW" scala audyt i handoff sesji Grok z backlogiem landinga; stan implementacji rozszerzony o PR #3 — zakładka SIMULATION i PR #4 — landing po sesji Grok; lustro RocketSimulations jako PR do repo właściciela) (po audycie inżynierskim i audycie wykonalności; poprawki naniesione — patrz „Zapis audytu" na końcu). Dokument definiuje strukturę nowego repozytorium (nazwa do nadania przez właściciela), architekturę obliczeniową, tor bezpieczeństwa, mechanizm generowania pakietów inżynierskich oraz fazy wdrożenia. Wszystkie liczby pochodzą z ustaleń sesji 2026-08-08 dla rakiety hybrydowej ZORZA (parafina/N2O, Politechnika Rzeszowska).
+Wersja: **2026-08-09-H — PRZEKIEROWANIE NA APLIKACJĘ DESKTOPOWĄ** (G + decyzja **D-010**: podstawową powierzchnią dostawy systemu symulacyjnego jest aplikacja desktopowa dla inżynierów, a nie zakładka na stronie WWW; nowa sekcja 10 opisuje aplikację, tabela faz w sekcji 7 przepisana pod tę powierzchnię, sekcja 9 zawężona do toru WWW jako **osobnego** produktu). Wcześniej: G — konsolidacja torów; F — po audycie inżynierskim i audycie wykonalności (poprawki naniesione, patrz „Zapis audytu" na końcu). Dokument definiuje architekturę obliczeniową, tor bezpieczeństwa, mechanizm generowania pakietów inżynierskich, aplikację desktopową oraz fazy wdrożenia. Wszystkie liczby pochodzą z ustaleń sesji 2026-08-08/09 dla rakiety hybrydowej ZORZA (parafina/N2O, Politechnika Rzeszowska).
+
+> **Co zmienia rewizja H w jednym zdaniu.** System przestaje być „biblioteką Pythona z zakładką na landingu", a staje się **programem, który inżynier ściąga i uruchamia** — z wpisywaniem wartości niezamrożonych zmiennych, nadawaniem statusów i eksportem kompletu rysunków do CAD; landing zostaje osobnym torem marketingowym i **nie wchodzi do paczki aplikacji**.
 
 ---
 
@@ -14,8 +16,11 @@ Wersja: 2026-08-08-G (F + KONSOLIDACJA torów: sekcja 9 „Tor WWW" scala audyt 
 | Pliki koordynacyjne (decyzje, ryzyka, zakupy, BOM ze statusami, kampania prób) | ✅ zrobione | `docs/decisions.md` D-001–D-008 + 4 otwarte · `docs/risks.yaml` R1–R9 · `procurement/orders.yaml` Z-001–Z-006 · `bom/3000` z dyszą FROZEN · `static-test/ENG-A/` |
 | Zakładka `/simulation` na landingu (konsola: przekrój rakiety ze statusami BOM, budżet ciśnień, fazy, rejestry) + generator `landing_json.py` | ✅ zrobione | PR #3; dane WYŁĄCZNIE z `public/data/sim/dashboard.json` (`make landing-data`); techniczne szaro-czarne tło (decyzja usera) |
 | Tor WWW — sesja Grok (SEO, lazy routes, strony prawne, CTA) + kontynuacja (glassmorphism Technology, RODO w formularzu, porządki) | ✅ zrobione | PR #4; audyt i handoff w `docs/` repo; szczegóły sekcja 9 |
-| Lustro `RocketSimulations` (symulator standalone + dokumentacja) | ⏳ czeka na właściciela | fork `PadraigShiverse/RocketSimulations` → PR #1 do `KrzyszysztofKrysiak/RocketSimulations` (403 na push bezpośredni) |
-| Fazy 2–7 | 🔜 następne | Faza 2 wg wytycznych audytu (tabela faz, wiersz 2) |
+| Lustro `RocketSimulations` (symulator standalone + dokumentacja) | ✅ zmergowane | PR #1 zmergowany przez właściciela; **2026-08-09 przyznany dostęp `write`** → PR #2 (stan po PR #9) pushowany bezpośrednio, bez forka |
+| Faza 2 — balistyka wewnętrzna | ✅ zrobione | PR #6–#9: CEA (błąd c\* 0,17% vs UKZN), blowdown równowagowy, HEM/NHNE, regresja z pasmem, budżet propelantów, węzeł ODE ze strażnikiem D-004; walidacja literaturowa z proweniencją (`verify/validation-data/`) |
+| Faza 3 — struktura, termika, CAD, BOM | 🔄 w toku | PR #9: wytrzymałość komory z knockdownem, termika ścianki/ablatora, CadQuery (komora/płyta/dysza + STEP), BOM 1000–6000 + `assembly.yaml` |
+| **Aplikacja desktopowa (D-010)** | 🔄 **rdzeń działa** | Silnik jako lokalne API (`zorza_sim serve`), rejestr statusów 80 parametrów, edycja niezamrożonych, eksport CAD jednym przyciskiem, powłoka Electron z osobnym buildem `dist-desktop`; **128 testów zielonych** |
+| Fazy 4–7 | 🔜 następne | wg przepisanej tabeli faz (sekcja 7) — dostarczane **do aplikacji**, nie na landing |
 
 Audyt repo kontekstowego `KrzyszysztofKrysiak/RocketSimulations`: `~/AUDYT_ROCKETSIMULATIONS_2026-08-08.md` — werdykt „**nie scalać, kanibalizować punktowo**"; ustalenia utrwalone w `verify/validity.md` §7, żeby przyszłe sesje nie audytowały tego samego drugi raz. Landing działa lokalnie (`npm run dev`, :5173). Szczegóły: `~/RAPORT_IMPLEMENTACYJNY_ZORZA_2026-08-08.md`.
 
@@ -27,10 +32,22 @@ Audyt repo kontekstowego `KrzyszysztofKrysiak/RocketSimulations`: `~/AUDYT_ROCKE
 
 **Co system generuje.** Na żądanie („przycisk" po każdym etapie inżynieryjnym): pakiet zawierający STEP AP214 i DXF otwieralne wprost w SolidWorks / AutoCAD / CATIA, PDF rysunków kontrolnych, arkusz XLSX wszystkich funkcji obliczeniowych, BOM w JSON zgodny ze schematem BuildGuideProfile PROMPTER-a, kartę danych etapu, `rocket-model.json` zasilający interaktywny schemat 3D rakiety (sekcja 6.3) oraz manifest z sumami SHA-256. Natywnych SLDPRT/CATPart nie da się generować bez licencji tych programów — STEP AP214 jest poprawnym formatem wymiany i to on jest kontraktem. „Przycisk" ma dwie ścieżki: **pakiety napędowe** (feed-system, injector, chamber, grain) dostępne po Fazie 3 i **pakiety lotne** (airframe, recovery, full-vehicle) po Fazie 4 — żeby kampania prób statycznych nie czekała na moduły lotu (sekcja 7).
 
-**Dla kogo.**
-1. Członkowie koła: system jest samodzielny — czysty Python 3.11+, uruchamialny lokalnie bez PROMPTER-a (`pip install -e sim/ && make report`).
-2. Inżynierowie wykonawczy: rysunki, BOM z polem `spec` („to, czego warsztat potrzebuje do wyceny"), procedury, pakiety release.
-3. PROMPTER (fazy późniejsze): czysty szew integracyjny — pliki zdarzeń biegu, artefakty, BOM JSON — bez żadnej zależności kodu symulacyjnego od aplikacji.
+**Dla kogo — i CZYM to dostajemy (rewizja H).**
+1. **Inżynierowie koła — aplikacja desktopowa** (ścieżka podstawowa, decyzja D-010): ściągają jeden plik dla Windows albo macOS, uruchamiają i pracują. Nie instalują Pythona, nie klonują repo, nie uczą się `make`. W aplikacji: wpisywanie wartości zmiennych **niezamrożonych**, nadawanie statusów, przeliczanie modelu i eksport kompletu rysunków do CAD. Szczegóły: **sekcja 10**.
+2. Programujący członkowie koła — repo bez zmian: `pip install -e sim/ && make test`; aplikacja jest nakładką na ten sam silnik, nie drugą implementacją.
+3. Inżynierowie wykonawczy (warsztat): rysunki, BOM z polem `spec` („to, czego warsztat potrzebuje do wyceny"), procedury, pakiety release — generowane przyciskiem w aplikacji albo `make release`.
+4. PROMPTER (fazy późniejsze): czysty szew integracyjny — pliki zdarzeń biegu, artefakty, BOM JSON — bez żadnej zależności kodu symulacyjnego od aplikacji.
+
+**Podział produktów (decyzja właściciela, 2026-08-09).** Z jednego repozytorium wychodzą **dwa osobne produkty**:
+
+| Produkt | Co zawiera | Build |
+|---|---|---|
+| **Landing** `zorza.space` | wyłącznie strona koła: Home, Mission, Team, Projects, Technology, rejestracja, strony prawne | `vite.config.js` → `dist/` |
+| **Aplikacja desktopowa ZORZA** | **Symulacje** (przeniesione), a po domknięciu systemu symulacyjnego również **Observatory** i **Academy** | `vite.desktop.config.js` → `dist-desktop/` |
+
+**Kolejność jest twarda:** Observatory i Academy przenosimy do aplikacji **dopiero po zakończeniu całego systemu symulacyjnego i planu wdrożeniowego** (fazy 3–7) — nie „przy okazji". Do tego czasu żyją na stronie bez zmian.
+
+Dowód, że rozdział jest realny, a nie deklaratywny: build aplikacji to 47 modułów / 258 kB, sam landing 1 172 kB plus three.js — aplikacja nie niesie ani jednego komponentu strony.
 
 **Poza zakresem wstępnej implementacji:** CFD komory, MES kompozytów, sterowanie aktywne. Granice ważności modeli są jawnie rejestrowane (sekcja 5). Sprzężenie obciążenia otwarcia spadochronu z wytrzymałością grodzi/punktów kotwiczenia jest poza zakresem wstępnym — jawna notka w `verify/validity.md`, do domknięcia przed lotem.
 
@@ -436,6 +453,8 @@ DoD poziomu 1 (wchodzi do Fazy 7): każda część ze „Szkicu Rakiety" jest kl
 
 Sekwencja jest podporządkowana ścieżce krytycznej „wtryskiwacz → zimny przepływ → próba statyczna": pakiety napędowe (5a) i kampania prób (6) NIE czekają na moduły lotu (4).
 
+**Reguła dostawy po rewizji H (D-010).** Każda faza kończy się czymś, co inżynier **widzi i klika w aplikacji desktopowej**, a nie tylko funkcją w bibliotece. Do DoD każdej fazy dochodzi jeden warunek: *„wynik fazy jest dostępny w aplikacji — jako panel, przycisk albo pozycja w eksporcie — i działa na parametrach wpisanych przez użytkownika, nie tylko na wartościach domyślnych z pliku"*. Konsekwencja praktyczna: nowa wielkość wchodząca do `params/` ma od razu wpis w `params/status.yaml` (bez tego test-zapadka jest czerwony), a nowy wynik ma miejsce w interfejsie aplikacji. Zakładka `/simulation` na landingu zostaje jako **witryna publiczna** — czyta wygenerowany JSON i niczego nie edytuje.
+
 | Faza | Zakres | Zależy od | DoD |
 |---|---|---|---|
 | 0 | Szkielet repo, `params/zorza-mk1.yaml` + schema (quantity strings), `units.py`, `params.py`, `dag.py`, CI (sanity + pytest + szkielet verify.yml), licencja | — | CI zielone; loader odrzuca parametr bez jednostki; plik parametrów zawiera komplet wartości z sekcji 2.1 |
@@ -446,7 +465,7 @@ Sekwencja jest podporządkowana ścieżce krytycznej „wtryskiwacz → zimny pr
 | **5a** | **„Przycisk" release — ścieżka napędowa** (feed-system, injector, chamber, grain): STEP AP214 + DXF + PDF (rysunki PartMode jako commitowane wejścia z parą hashy) + XLSX + bom.json + karta danych + manifest; asercje zakresowane per etap | **3** | `make release STAGE=injector` produkuje kompletny pakiet; STEP otwiera się w SolidWorks/CATIA (test ręczny udokumentowany); determinizm raportów w CI; release failuje przy rozjeździe hasha STEP↔rysunek |
 | 5b | „Przycisk" release — ścieżka lotna (airframe, recovery, full-vehicle); bramka full-vehicle wymaga ważenia fizycznych części (CG/masa) | 4 | `make release STAGE=airframe` produkuje kompletny pakiet; pakiety publikowane jako assety GitHub Releases |
 | 6 | Kampania prób: `static-test/` (template+guide+plan pomiarów, w tym pomiar gardzieli i test aktuacji zaworu), parser logów DAQ, pętla kalibracji a, n, Cd, c*, erozji | **3 + 5a** (nie czeka na 4) | Po pierwszej próbie zimnego przepływu Cd skalibrowane i wpisane do `params/` z odwołaniem do logu; procedura porównania model-pomiar działa na danych syntetycznych |
-| 7 | Szwy integracyjne: `events.jsonl` (kontrakt praxis_runs) + adapter po stronie PROMPTER-a, `public/data/missions/*.json` dla landingu, zakładka Misja, **`rocket-model.json` + komponent `RocketExplorer` — interaktywny schemat 3D (sekcja 6.3)** | 5a | Przebieg symulacji emituje `events.jsonl` walidujący się schematem; JSON-y landingu walidują się schematem; canvas 3D: każda część ze „Szkicu Rakiety" klikalna, panel zasilany wyłącznie wygenerowanymi JSON-ami, FROZEN dyszy z BOM; system nadal uruchamialny w całości bez PROMPTER-a |
+| 7 | **RocketExplorer W APLIKACJI** — interaktywny schemat 3D z `rocket-model.json` (sekcja 6.3), każda część klikalna, z niej wprost przycisk „otwórz rysunki w CAD"; szwy integracyjne: `events.jsonl` (kontrakt praxis_runs) + adapter po stronie PROMPTER-a; `public/data/missions/*.json` i zakładka Misja **na landingu jako tor osobny** | 5a | Canvas 3D w oknie aplikacji: każda część ze „Szkicu Rakiety" klikalna, panel zasilany wyłącznie wygenerowanymi JSON-ami, FROZEN dyszy z BOM; przebieg symulacji emituje `events.jsonl` walidujący się schematem; system nadal uruchamialny w całości bez PROMPTER-a |
 
 ### Faza 1 rozpisana (1 tydzień, kończy się zwalidowanym modułem hydrauliki + wtrysku)
 
@@ -515,7 +534,97 @@ Plan: system liczy wszystkie trzy warianty z jednego przełącznika w `params/` 
 2. SEO: prerender 4–5 tras marketingowych (audyt §4.3.4); tytuły dynamiczne przez `usePageMeta` na wszystkich stronach.
 3. CRO: KPI z audytu §5.3, audio wyłącznie opt-in, przegląd lejka /register.
 4. Dostępność: checklist WCAG 2.2 AA z audytu §2.4 (fokus, kontrasty, `prefers-reduced-motion` wszędzie).
-5. Sekcja Misja (plan §6.2) i RocketExplorer (§6.3) — po Fazie 5a/7 toru inżynierskiego.
+5. Sekcja Misja (plan §6.2) — po Fazie 5a toru inżynierskiego. **RocketExplorer (§6.3) przeniesiony do aplikacji desktopowej** (sekcja 10, faza 7); na landingu zostaje ewentualna wersja poglądowa, bez edycji.
+
+**Granica torów (rewizja H).** Landing i aplikacja dzielą JEDEN silnik i JEDEN plik parametrów, ale nic więcej: osobne buildy (`vite.config.js` ↔ `vite.desktop.config.js`), osobne punkty wejścia, osobne cykle wydawnicze. Zmiana w landingu nie może zepsuć aplikacji dla inżynierów i odwrotnie.
+
+---
+
+## 10. Aplikacja desktopowa (decyzja D-010)
+
+### 10.1 Dlaczego program, a nie zakładka
+
+Zakładka `/simulation` pokazuje **wynik**, ale niczego nie pozwala policzyć: przeglądarka nie ma dostępu do CoolProp, CEA ani CadQuery, a plik `dashboard.json` powstaje wcześniej, na czyimś komputerze, poleceniem `make`. Inżynier, który chce sprawdzić „a co, jeśli ziarno będzie o 30 mm dłuższe", musiał zainstalować Pythona, sklonować repo i nauczyć się `make` — czyli w praktyce poprosić kogoś innego. Aplikacja desktopowa usuwa ten próg: **silnik jedzie razem z programem**.
+
+### 10.2 Budowa
+
+```
+┌───────────── okno (Electron) ─────────────┐
+│  interfejs (React, build dist-desktop)    │   NIC nie liczy
+│      │  HTTP na 127.0.0.1                 │
+│  ┌───▼──────────────────────────────────┐ │
+│  │ silnik (Python, spakowany binarnie)  │ │   liczy WSZYSTKO
+│  │ CoolProp · CEA · CadQuery · zorza_sim│ │
+│  └──────────────────────────────────────┘ │
+└───────────────────────────────────────────┘
+```
+
+Powłoka startuje silnik na **wolnym porcie pętli zwrotnej**, czeka na `/api/health` i dopiero wtedy otwiera okno — kolejność jest istotna, bo interfejs pytany o adres silnika przed jego startem uznałby, że silnika nie ma. Adres wędruje przez `additionalArguments` → `preload`, więc jest ustawiony, zanim wykona się pierwszy skrypt strony. Gdy silnik nie wstanie, okno pokazuje **powód i ostatnie 20 linii jego wyjścia**, a nie biały ekran.
+
+Zasada projektu obowiązuje bez zmian: **interfejs niczego nie liczy**. Każda liczba w oknie pochodzi z silnika.
+
+### 10.3 Statusy parametrów — co wolno zmieniać
+
+Każda z 80 wielkości w `params/zorza-mk1.yaml` ma jawny status w `params/status.yaml`:
+
+| Status | Znaczenie | Edycja |
+|---|---|---|
+| `FROZEN` | sprzęt wykonany lub kupiony (dysza, rura komory, płatowiec) | **nie** |
+| `DERIVED` | wielkość pochodna, liczy ją silnik (p_sat od T, masa ziarna od geometrii) | **nie** |
+| `CONFIRMED` | potwierdzona decyzją projektową lub obliczeniem | tak |
+| `PROPOSED` | propozycja, decyzja otwarta | tak |
+| `ASSUMED` | założenie robocze do zastąpienia danymi | tak |
+| `TBD` | do ustalenia, wartość jest placeholderem | tak |
+| `UNKNOWN` | jawnie nieznana, do zmierzenia (a, n regresji) | tak |
+| `INFO` | metadana, nie wielkość inżynierska | tak |
+
+Stan wyjściowy: **63 edytowalne, 17 zablokowanych** (9 `FROZEN` + 8 `DERIVED`).
+
+Reguły, których pilnuje silnik — nie interfejs, bo blokada w interfejsie to wygoda, a nie zabezpieczenie:
+- nadpisanie `FROZEN` albo `DERIVED` → odmowa (HTTP 409) z podaniem powodu;
+- zmiana wymiaru (np. `1.54 bar` w miejsce masy) → odmowa (400);
+- wielkość podana bez jednostki → odmowa (konwencja twarda nr 3 planu);
+- **zmiana statusu wymaga uzasadnienia**, a odmrożenie `FROZEN` — dodatkowo jawnej zgody (`unfreeze`), bo dotyczy sprzętu, który fizycznie istnieje; każda zmiana zostawia wpis w `params/status-history.yaml`;
+- **nowy parametr bez wpisu statusu = czerwony test** (`test_kazdy_parametr_ma_status`) — zapadka na klasę, nie lista znalezisk.
+
+Wpisane wartości trafiają do `params/overrides.yaml` — warstwy NAD źródłem prawdy, które zostaje nietknięte. Interfejs pokazuje przy zmienionej wielkości również wartość bazową i pozwala cofnąć jednym kliknięciem.
+
+### 10.4 Przycisk „rysunki CAD"
+
+Jedno kliknięcie generuje dla każdej pozycji BOM mającej model CAD-as-code: **STEP AP214** (model do dowolnego CAD), **STL** (podgląd/druk) i **DXF** (przekrój do rysunku warsztatowego), a do tego `manifest.json` z sumą SHA-256 każdego pliku i wartościami parametrów, z których geometria powstała. Po eksporcie aplikacja otwiera katalog w menedżerze plików.
+
+Pozycje BOM **bez modelu są wypisane wprost** („bez modelu: 1100 Nose cone, 1200 Kadłub CFRP, …") — cichy brak pliku wyglądałby jak komplet. Stan na 2026-08-09: 3 części z modelem (płyta wtryskiwacza 3220, rura komory 3510, dysza 3610), 20 pozycji BOM jeszcze bez.
+
+### 10.5 Wydania dla inżynierów
+
+Binarki Windows **nie dają się zbudować na macOS** — PyInstaller pakuje interpreter tego systemu, na którym działa. Dlatego każdy system buduje się na swoim runnerze (`.github/workflows/desktop.yml`), a paczki lądują w GitHub Releases:
+
+- **Windows** — instalator `.exe` (NSIS) oraz wersja przenośna,
+- **macOS** — `.dmg` (bez podpisu: pierwsze uruchomienie prawym przyciskiem → Otwórz),
+- **Linux** — AppImage.
+
+W potoku jest bramka, która **uruchamia spakowany silnik i pyta go o `/api/health`** przed spakowaniem aplikacji — inaczej „zbudowało się" znaczyłoby tylko tyle, że PyInstaller nie zgłosił błędu.
+
+### 10.6 Co dochodzi w kolejnych fazach
+
+| Faza | Co pojawia się w aplikacji |
+|---|---|
+| 3 (reszta) | pełny Bartz, budżet mas z BOM, test trójstronnej spójności CAD↔BOM↔SIM, CAD płatowca i odzysku → więcej pozycji z modelem w eksporcie |
+| 4 | trajektoria 6DoF i moduł aeroelastyczny: wykres lotu, apogeum z niepewnością, kryteria flutteru i precesji jako panel z werdyktem |
+| 5a | „przycisk" release per etap (`injector`, `chamber`, `grain`) — pełny pakiet inżynierski, nie same modele |
+| 6 | wczytanie logów z próby statycznej i kalibracja a, n, Cd, c\* wprost z aplikacji |
+| 7 | RocketExplorer: klikalny schemat 3D, z części wprost do jej rysunków i pozycji BOM |
+
+### 10.7 Moduły po domknięciu systemu symulacyjnego
+
+Aplikacja desktopowa jest docelowo **całym narzędziem koła**, nie tylko symulatorem. Po zamknięciu faz 3–7 przenosimy do niej kolejne moduły — w tej kolejności i **nie wcześniej**:
+
+1. **Observatory** — dziś `/observatory` na stronie (SpaceViewer, three.js, śledzenie orbitalne). W aplikacji zyskuje to, czego przeglądarka mu nie da: pracę bez sieci, ciężkie sceny bez limitu pamięci karty i wspólny z symulacjami stan projektu.
+2. **Academy** — dziś `/academy`. W aplikacji staje się materiałem szkoleniowym powiązanym wprost z modelem: ćwiczenie może otworzyć konkretny parametr, pokazać jego status i konsekwencję zmiany.
+
+Strona pozostaje **wyłącznie landingiem** — wizytówką koła. Przeniesienie modułu oznacza usunięcie jego trasy ze strony, nie utrzymywanie dwóch kopii; jedynym wyjątkiem jest publiczna, tylko-do-odczytu witryna `/simulation`, która pokazuje wygenerowany stan projektu osobom z zewnątrz.
+
+Powód kolejności: dopóki system symulacyjny nie jest domknięty, każdy nowy moduł w aplikacji powiększa powierzchnię, którą trzeba utrzymać w dwóch buildach naraz — a ścieżka krytyczna projektu (wtryskiwacz → zimny przepływ → próba statyczna) nie ma z Observatory ani Academy nic wspólnego.
 
 ---
 

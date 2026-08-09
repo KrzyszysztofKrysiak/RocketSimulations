@@ -1,0 +1,246 @@
+# Rejestr statusow parametrow ZORZA-MK1.
+#
+# Kazda wielkosc z params/zorza-mk1.yaml ma tu jawny status. Test
+# sim/tests/test_status.py jest zapadka: nowy parametr bez wpisu = czerwony.
+#
+#   FROZEN    sprzet wykonany/kupiony — zmiana oznacza nowy sprzet, nie nowa liczbe
+#   DERIVED   wielkosc pochodna — liczy ja silnik, reczny wpis klamie
+#   CONFIRMED potwierdzona decyzja projektowa lub obliczeniem
+#   PROPOSED  propozycja, decyzja otwarta
+#   ASSUMED   zalozenie robocze do zastapienia danymi
+#   TBD       do ustalenia, wartosc jest placeholderem
+#   UNKNOWN   jawnie nieznana (do zmierzenia)
+#   INFO      metadana/etykieta, nie wielkosc inzynierska
+#
+# Edytowalne w aplikacji jest wszystko poza FROZEN i DERIVED.
+
+statuses:
+  meta.vehicle: INFO
+  meta.revision: INFO
+  meta.status_notes: INFO
+
+  environment.ambient_temperature:
+    status: ASSUMED
+    note: "Warunki dnia proby; wchodzi w cisnienie otoczenia dyszy i temperature startowa."
+  environment.ambient_pressure: ASSUMED
+  environment.launch_site_elevation:
+    status: TBD
+    note: "Zalezy od wybranego miejsca startu."
+  environment.rail_length:
+    status: TBD
+    note: "Dluga wyrzutnia wg zalecenia SpaceForest (L/D 42,5 -> gietnosc i precesja)."
+
+  oxidizer_tank.fluid: CONFIRMED
+  oxidizer_tank.type:
+    status: PROPOSED
+    decision: D-OPEN-DOL
+    note: "vapak (samoprezny) vs doladowanie He/N2 — decyzja wlasciciela otwarta."
+  oxidizer_tank.od:
+    status: PROPOSED
+    decision: R1
+    note: "Wariant zbiornika otwarty; analiza rekomenduje Al zbiornik-korpus 6061-T6 OD64x2,0."
+  oxidizer_tank.length_max:
+    status: PROPOSED
+    decision: R1
+  oxidizer_tank.volume:
+    status: PROPOSED
+    decision: R1
+    note: "4,35 l dla wariantu obecnego; zbiornik-korpus zmienia objetosc i dlugosc."
+  oxidizer_tank.fill_mass_initial:
+    status: PROPOSED
+    decision: D-004
+    note: "TROJWYBOR OTWARTY: 2,4 kg zostawia 0,37 kg N2O po wypaleniu paliwa (ALARM);
+      wariant (a) to <= 1,54 kg kosztem ~40% impulsu."
+  oxidizer_tank.temperature_initial:
+    status: ASSUMED
+    note: "Zrodlo prawdy dla cisnienia zbiornika; 20 degC to warunek nominalny, nie pomiar."
+  oxidizer_tank.pressure_reference:
+    status: DERIVED
+    note: "p_sat(T0) wg CoolProp (Lemmon-Span). Wartosc odniesienia testow, NIE wejscie."
+  oxidizer_tank.pressure_nominal:
+    status: PROPOSED
+    decision: D-OPEN-DOL
+    note: "Sensowne TYLKO z doladowaniem — bez niego zbiornik jest na p_sat(T0)."
+  oxidizer_tank.meop:
+    status: CONFIRMED
+    decision: D-003
+  oxidizer_tank.burst_design:
+    status: PROPOSED
+    decision: R1
+    note: "SF 2,0 wzgledem MEOP wystarcza tylko dla zbiornika metalowego; kompozyt wymaga 3x."
+  oxidizer_tank.max_pad_temperature:
+    status: CONFIRMED
+    decision: D-003
+    note: "TWARDY limit stanowiska, nie cel grzania (odwrotnie niz w archiwalnym TECHNOLOGY_LOG)."
+  oxidizer_tank.relief_device.type:
+    status: TBD
+    note: "Zawor bezpieczenstwa LUB plytka rozprysna; OBOWIAZKOWA pozycja BOM 3310."
+  oxidizer_tank.relief_device.set_pressure:
+    status: PROPOSED
+    decision: D-003
+  oxidizer_tank.ports:
+    status: PROPOSED
+    note: "SpaceForest: BSP ma latwiejszy osprzet niz SAE-6."
+
+  feed_line.tube.od:
+    status: CONFIRMED
+    note: "1/2 cala x 0.049 cala — wybor Fazy 1 z marginesem na odparowanie."
+  feed_line.tube.wall: CONFIRMED
+  feed_line.tube.id:
+    status: DERIVED
+    note: "od - 2*wall."
+  feed_line.tube.length:
+    status: ASSUMED
+    note: "Do ustalenia po rozplanowaniu sekcji zaworowej."
+  feed_line.tube.roughness: ASSUMED
+  feed_line.tube.alternative: INFO
+  feed_line.main_valve.kv_min:
+    status: ASSUMED
+    note: "Zawor MUSI byc aktywnie zamykalny w locie (asercja 5.2 + wariant (c) D-004)."
+  feed_line.main_valve.in_flight_closable_evidence:
+    status: INFO
+    note: "Sciezka do dowodu; brak pliku = asercja 5.2 nie przechodzi."
+  feed_line.filter.rating: ASSUMED
+  feed_line.filter.kv:
+    status: TBD
+    note: "Z katalogu producenta."
+  feed_line.tank_port_restriction.bore:
+    status: ASSUMED
+    note: "Do potwierdzenia u wykonawcy zbiornika."
+  feed_line.tank_port_restriction.k_local: ASSUMED
+
+  injector.type: CONFIRMED
+  injector.holes.count:
+    status: CONFIRMED
+    note: "7 x 1,40 mm = 10,78 mm2 — wynik Fazy 1, w pasmie SPI-Dyer."
+  injector.holes.diameter:
+    status: CONFIRMED
+    note: "Wkladki wymienne — kalibracja zimnym przeplywem moze te wartosc zmienic."
+  injector.cd_spi:
+    status: ASSUMED
+    note: "Pasmo literaturowe; do zmierzenia zimnym przeplywem."
+  injector.dyer_area_correction:
+    status: ASSUMED
+    note: "Mnoznik POLA (+15%): Dyer/NHNE OBNIZA przeplyw wzgledem SPI."
+  injector.mdot_ox_design:
+    status: CONFIRMED
+    note: "Punkt pracy 0,28 kg/s (Pc 35 bar)."
+  injector.inserts_replaceable: CONFIRMED
+  injector.cold_flow_calibration_required:
+    status: CONFIRMED
+    note: "OBOWIAZKOWA przed proba goraca."
+  injector.plate_material:
+    status: TBD
+    note: "Plyta stalowa; gatunek do wyboru."
+
+  grain.fuel: CONFIRMED
+  grain.density:
+    status: ASSUMED
+    decision: R4
+    note: "Zalezy od zrodla parafiny (R4 otwarte)."
+  grain.od:
+    status: PROPOSED
+    note: "Ograniczone przez ID komory (57 mm) minus ablator."
+  grain.id_initial:
+    status: CONFIRMED
+    decision: D-009
+    note: "Port ZOSTAJE 27 mm. Przy n ~ 0,5 O/F jest niewrazliwe na srednice portu."
+  grain.length:
+    status: PROPOSED
+    note: "Dzwignia O/F (dluzsze ziarno = wiecej paliwa), ograniczona dlugoscia komory."
+  grain.mass:
+    status: DERIVED
+    note: "Pochodna geometrii i gestosci."
+  grain.web:
+    status: DERIVED
+    note: "(od - id_initial)/2. Wariant (b) D-004 zmienia web przez zmiane srednic."
+  grain.regression.law: INFO
+  grain.regression.a:
+    status: UNKNOWN
+    decision: D-008
+    note: "DO ZMIERZENIA na probie statycznej. Pasmo zrodel: Grosse 0,132 ... Stanford 0,155."
+  grain.regression.n:
+    status: UNKNOWN
+    decision: D-008
+    note: "DO ZMIERZENIA. Pasmo zrodel: 0,50 ... 0,555."
+  grain.regression.burn_time_envelope:
+    status: DERIVED
+    note: "Obwiednia z niepewnosci a i n."
+  grain.regression.gox_initial_reference:
+    status: DERIVED
+    note: "mdot_ox / pole portu; 489 = 75% limitu floodingu 650 kg/(m2*s)."
+
+  chamber.case.material:
+    status: CONFIRMED
+    note: "Atest stopu WYMAGANY — bez atestu granica plastycznosci jest zalozeniem."
+  chamber.case.yield_strength_rt:
+    status: CONFIRMED
+    note: "W temperaturze pokojowej; model stosuje knockdown temperaturowy."
+  chamber.case.id:
+    status: FROZEN
+    note: "Rura Al ID57/OD60 kupiona."
+  chamber.case.od:
+    status: FROZEN
+    note: "Rura Al ID57/OD60 kupiona."
+  chamber.case.wall:
+    status: DERIVED
+    note: "(od - id)/2."
+  chamber.pc_design:
+    status: CONFIRMED
+    decision: D-002
+    note: "35 bar -> okno ciagu 600-800 N. 1500 N nieosiagalne (wymaga p_zb > sufitu par N2O)."
+  chamber.wall_temp_limit:
+    status: CONFIRMED
+    note: "Kryterium projektowe scianki aluminiowej."
+  chamber.ablator.thickness_min:
+    status: PROPOSED
+    note: "1 mm to NIE izolacja — udowodnione torem termicznym."
+  chamber.ablator.thickness_max: PROPOSED
+  chamber.ablator.sections: PROPOSED
+  chamber.ablator.material: TBD
+  chamber.hydro_test:
+    status: PROPOSED
+    note: "1,5 x skok zaplonowy 45 bar."
+
+  nozzle.frozen:
+    status: INFO
+    note: "Flaga czytana przez tor CAD i asercje — sama dysza jest FROZEN pole po polu."
+  nozzle.material:
+    status: TBD
+    note: "Potrzebne do modelu erozji gardzieli."
+  nozzle.inlet_diameter:
+    status: FROZEN
+    note: "Dysza de Lavala WYKONANA."
+  nozzle.inlet_cone_length:
+    status: FROZEN
+    note: "Dysza de Lavala WYKONANA."
+  nozzle.throat_diameter:
+    status: FROZEN
+    note: "Dysza WYKONANA. Gardziel 13 mm wyznacza cale okno ciagu."
+  nozzle.exit_diameter:
+    status: FROZEN
+    note: "Dysza de Lavala WYKONANA."
+  nozzle.exit_cone_length:
+    status: FROZEN
+    note: "Dysza de Lavala WYKONANA."
+  nozzle.expansion_ratio:
+    status: DERIVED
+    note: "(exit/throat)^2 z zamrozonej geometrii."
+
+  vehicle.od:
+    status: FROZEN
+    note: "Platowiec OD64/ID60."
+  vehicle.body_id:
+    status: FROZEN
+    note: "Platowiec OD64/ID60."
+  vehicle.length_total:
+    status: PROPOSED
+    decision: R1
+    note: "Przed decyzja o wydluzeniu pod odzysk / zbiornik-korpus."
+  vehicle.target_of:
+    status: CONFIRMED
+    decision: D-001
+    note: "O/F 4,0-4,5 wg analizy i rady SpaceForest (deklarowane 'stechiometryczne 6' bylo bledem)."
+  vehicle.thrust_window:
+    status: CONFIRMED
+    decision: D-002

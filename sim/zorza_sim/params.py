@@ -70,8 +70,23 @@ class Params:
     raw: dict[str, Any] = field(repr=False)
 
     @classmethod
-    def load(cls, path: str | Path) -> "Params":
+    def load(
+        cls,
+        path: str | Path,
+        overrides: dict[str, Any] | None = None,
+        status_path: str | Path | None = None,
+    ) -> "Params":
+        """Wczytuje parametry; opcjonalnie nanosi nadpisania z aplikacji.
+
+        Nadpisania przechodza przez rejestr statusow — wielkosci ZAMROZONE
+        (sprzet wykonany) i POCHODNE (liczy silnik) sa odrzucane.
+        """
         data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        if overrides:
+            from .status import StatusRegistry, apply_overrides
+
+            registry = StatusRegistry.load(status_path or default_status_path(path))
+            data = apply_overrides(data, overrides, registry)
         return cls.from_dict(data)
 
     @classmethod
@@ -112,6 +127,16 @@ class Params:
         )
         pc = parse_qty(data["chamber"]["pc_design"], "[pressure]")
         return cls(tank=tank, feed_line=line, injector=injector, pc_design=pc, raw=data)
+
+
+def default_status_path(params_path: str | Path) -> Path:
+    """Rejestr statusow lezy obok pliku parametrow."""
+    return Path(params_path).with_name("status.yaml")
+
+
+def default_overrides_path(params_path: str | Path) -> Path:
+    """Nadpisania z aplikacji leza obok pliku parametrow."""
+    return Path(params_path).with_name("overrides.yaml")
 
 
 def _dimensionless(value: object) -> float:
