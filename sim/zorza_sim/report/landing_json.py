@@ -18,14 +18,22 @@ from ..feed import tank as tank_mod
 from ..params import Params
 
 PHASES = [
-    {"id": "0", "name": "Szkielet repo + parametry + CI", "status": "done"},
-    {"id": "1", "name": "Hydraulika N2O + wtryskiwacz", "status": "done"},
-    {"id": "2", "name": "Balistyka wewnetrzna + budzet propelantow", "status": "next"},
-    {"id": "3", "name": "Termika/struktura + BOM + pierwsze CAD", "status": "todo"},
-    {"id": "4", "name": "Trajektoria 6DoF + aeroelastyka (L/D 42,5)", "status": "todo"},
-    {"id": "5", "name": "Przycisk release (STEP/DXF/XLSX/PDF)", "status": "todo"},
-    {"id": "6", "name": "Kampania prob statycznych + kalibracja a,n", "status": "todo"},
-    {"id": "7", "name": "Szwy: PROMPTER, landing, RocketExplorer 3D", "status": "todo"},
+    {"id": "0", "name": "Szkielet repo + parametry + CI", "status": "done",
+     "dod": "CI zielone; loader odrzuca wielkosc bez jednostki; params kompletne. ZROBIONE: PR #1."},
+    {"id": "1", "name": "Hydraulika N2O + wtryskiwacz", "status": "done",
+     "dod": "Liczby sesji odtworzone (50,53→49,75→Pc 35; 7×1,40 w pasmie SPI–Dyer). ZROBIONE: PR #1, 32 testy."},
+    {"id": "2", "name": "Balistyka wewnetrzna + budzet propelantow", "status": "done",
+     "dod": "ZROBIONE (PR #6-#9): c* 0,17% vs CEA; blowdown pasmo EQ vs ZK Test 1; NHNE vs Waxman; raport wrazliwosci portu (D-009: port zostaje 27 mm); trojwybor D-004 policzony — DECYZJA WLASCICIELA otwarta."},
+    {"id": "3", "name": "Termika/struktura + BOM + pierwsze CAD", "status": "next",
+     "dod": "Test goles scianki <0,7 s i SF 4,0; spojnosc CAD↔BOM↔SIM; smoke-eksport STEP w CI."},
+    {"id": "4", "name": "Trajektoria 6DoF + aeroelastyka (L/D 42,5)", "status": "todo",
+     "dod": "Reprodukcja lotu walidacyjnego RocketPy; SM 1,8–2,1 przy zejsciu z szyny; flutter >1,5× v_max; odpowiedz na ostrzezenie SpaceForest o precesji."},
+    {"id": "5", "name": "Przycisk release (STEP/DXF/XLSX/PDF)", "status": "todo",
+     "dod": "make release STAGE=injector daje pakiet otwieralny w SolidWorks/CATIA; determinizm w CI; fail przy rozjezdzie hasha STEP↔rysunek."},
+    {"id": "6", "name": "Kampania prob statycznych + kalibracja a,n", "status": "todo",
+     "dod": "Zimny przeplyw → Cd do params z odwolaniem do logu ENG-A; porownanie model–pomiar; pomiar gardzieli przed/po."},
+    {"id": "7", "name": "Szwy: PROMPTER, landing, RocketExplorer 3D", "status": "todo",
+     "dod": "events.jsonl walidowany schematem; rocket-model.json + klikalny eksplorator 3D; system dalej uruchamialny bez PROMPTER-a."},
 ]
 
 CAMPAIGN = [
@@ -89,19 +97,116 @@ def build_dashboard(params: Params, repo_root: str | Path) -> dict:
         params.tank.volume, params.tank.fill_mass_initial,
         params.tank.max_pad_temperature, params.tank.meop)
 
-    bom_raw = yaml.safe_load((repo / "bom" / "3000-propulsion.yaml").read_text(encoding="utf-8"))
-    bom = [{"id": str(i["id"]), "name": i["name"], "status": i["status"],
-            "spec": i.get("spec", "")} for i in bom_raw["items"]]
+    bom = []
+    for bom_file in sorted((repo / "bom").glob("[0-9]*.yaml")):
+        bom_raw = yaml.safe_load(bom_file.read_text(encoding="utf-8"))
+        bom += [{"id": str(i["id"]), "name": i["name"], "status": i["status"],
+                 "spec": i.get("spec", "")} for i in bom_raw.get("items", [])]
     orders = yaml.safe_load((repo / "procurement" / "orders.yaml").read_text(encoding="utf-8"))
     risks = yaml.safe_load((repo / "docs" / "risks.yaml").read_text(encoding="utf-8"))
     assumptions = yaml.safe_load((repo / "verify" / "assumptions.yaml").read_text(encoding="utf-8"))
 
+    # Faza 2: scenariusze co-jesli (silnik liczy, frontend TYLKO przelacza —
+    # zadnej fizyki w przegladarce; git/generator = zrodlo prawdy)
+    transient = None
+    budget = None
+    scenarios = []
+    try:
+        import yaml as _yaml
+
+        from ..ballistics.engine_transient import run_transient
+        from ..ballistics.regression import GROSSE_N2O, STANFORD_N2O
+        from ..mass.propellant_budget import compute as compute_budget
+        from ..params import Params as _P
+
+        status_txt = ("ROWNOWAGOWA, walidowana literatura: CEA 0,17%, "
+                      "wtrysk +1-5%, blowdown bias +7-16% (klasa EQ); "
+                      "kalibracja ostateczna = proba statyczna")
+
+        def _params_with_fill(fill_kg: float):
+            data = dict(params.raw)
+            data = _yaml.safe_load(_yaml.safe_dump(data))  # gleboka kopia
+            data["oxidizer_tank"]["fill_mass_initial"] = f"{fill_kg} kg"
+            return _P.from_dict(data)
+
+        b = compute_budget(params)
+        fill_nom = round(params.tank.fill_mass_initial.to("kg").magnitude, 2)
+        fill_rec = round(b.a_max_fill.to("kg").magnitude, 2)
+
+        def _summarize(tr, law, fill_kg, sid, label):
+            step_n = max(1, len(tr.t) // 40)
+            return {
+                "id": sid, "label": label,
+                "fill_kg": fill_kg, "law": law.name,
+                "burn_time_s": round(tr.burn_time_s, 2),
+                "impulse_ns": round(tr.impulse_ns, 0),
+                "thrust0_n": round(tr.thrust_n[2], 0) if len(tr.thrust_n) > 2 else None,
+                "pc0_bar": round(tr.pc_bar[2], 1) if len(tr.pc_bar) > 2 else None,
+                "stop_reason": tr.stop_reason,
+                "ox_liquid_left_kg": round(tr.ox_liquid_left_kg, 2),
+                "oxidizer_outlives_fuel": tr.oxidizer_outlives_fuel,
+                "curve": [[round(tr.t[i], 2), round(tr.thrust_n[i], 0)]
+                          for i in range(0, len(tr.t), step_n)],
+                "curve_ptank": [[round(tr.t[i], 2), round(tr.p_tank_bar[i], 1)]
+                                for i in range(0, len(tr.t), step_n)],
+            }
+
+        for law, law_id in ((STANFORD_N2O, "stanford"), (GROSSE_N2O, "grosse")):
+            for fill, fill_id, fl in ((fill_nom, "nom", f"{fill_nom} kg (nominal)"),
+                                      (fill_rec, "rec", f"{fill_rec} kg (trojwybor a)")):
+                p_i = params if fill == fill_nom else _params_with_fill(fill)
+                tr_i = run_transient(p_i, law, dt=0.05)
+                scenarios.append(_summarize(
+                    tr_i, law, fill, f"{law_id}-{fill_id}",
+                    f"{fl} · {'Stanford' if law_id == 'stanford' else 'Grosse'}"))
+
+        default = next(s for s in scenarios if s["id"] == "stanford-nom")
+        transient = {"status": status_txt, **{k: v for k, v in default.items()
+                                              if k not in ("id", "label")}}
+        budget = {
+            "nominal_ok": b.nominal_ok,
+            "t_supply_s": round(b.t_supply_nominal.magnitude, 1),
+            "a_max_fill_kg": round(b.a_max_fill.magnitude, 2),
+            "b_required_web_mm": round(b.b_required_web.magnitude, 1),
+            "b_implied_chamber_id_mm": round(b.b_implied_chamber_id.magnitude, 1),
+            "c_valve_close_s": round(b.c_valve_close_time.magnitude, 1),
+        }
+    except Exception as exc:  # dashboard nie moze pasc od silnika
+        transient = {"status": f"blad generacji: {exc}"}
+
+    line_super = results["line_supercharged"]
     return {
+        "engine_transient": transient,
+        "scenarios": scenarios,
+        "default_scenario": "stanford-nom",
+        "propellant_budget": budget,
+        "line_modes": {
+            "vapak": {
+                "p_start_bar": round(results["line_vapak"].p_start.magnitude, 2),
+                "elements": [
+                    {"name": e.name, "dp_bar": round(e.dp.magnitude, 3),
+                     "v_ms": None if e.velocity is None else round(e.velocity.magnitude, 1),
+                     "p_out_bar": round(e.p_out.magnitude, 2),
+                     "margin_bar": round(e.margin_to_flash.magnitude, 2)}
+                    for e in results["line_vapak"].elements],
+                "note": "ciecz nasycona: kazdy spadek = odparowanie (D-OPEN-DOL)",
+            },
+            "supercharged": {
+                "p_start_bar": round(line_super.p_start.magnitude, 2),
+                "elements": [
+                    {"name": e.name, "dp_bar": round(e.dp.magnitude, 3),
+                     "v_ms": None if e.velocity is None else round(e.velocity.magnitude, 1),
+                     "p_out_bar": round(e.p_out.magnitude, 2),
+                     "margin_bar": round(e.margin_to_flash.magnitude, 2)}
+                    for e in line_super.elements],
+                "note": "doladowanie He/N2 do 65 bar: marginesy DODATNIE — ciecz do kryzy",
+            },
+        },
         "meta": {
             "vehicle": params.raw["meta"]["vehicle"],
             "revision": params.raw["meta"]["revision"],
-            "tests_passed": 41,
-            "merged_prs": [1, 2],
+            "tests_passed": 43,
+            "merged_prs": [1, 2, 3, 4],
             "sources": "params/zorza-mk1.yaml + bom/ + procurement/ + docs/ + verify/ (git = zrodlo prawdy)",
         },
         "design_point": {
@@ -122,6 +227,10 @@ def build_dashboard(params: Params, repo_root: str | Path) -> dict:
             "volume_l": round(params.tank.volume.to("L").magnitude, 2),
             "fill_kg": round(params.tank.fill_mass_initial.to("kg").magnitude, 2),
             "fill_limit_kg": 2.45,
+            "burst_bar": 170,
+            "relief_set_bar": 78,
+            "ports": str(params.raw["oxidizer_tank"].get("ports", "SAE-6")),
+            "tank_variant": "decyzja R1 otwarta (rekomendacja: Al zbiornik-korpus)",
             "liquid_fraction_pct": round(100 * st.liquid_volume_fraction, 1),
             "t_hydraulic_full_c": round(t_full.magnitude, 1),
             "max_pad_temp_c": round(params.tank.max_pad_temperature.to("degC").magnitude, 0),

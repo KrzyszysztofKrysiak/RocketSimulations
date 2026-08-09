@@ -1,0 +1,8 @@
+meta: { category: gse, updated: 2026-08-09 }
+items:
+  - { id: 6110, name: "Butla N2O (Intergases)", status: SPEC, qty: 1,
+      spec: "potwierdzic: syfon TAK/NIE, gwint zaworu, czystosc (Z-002)", mass_g: null, supplier: Intergases }
+  - { id: 6200, name: "Stanowisko napelniania", status: DESIGN, qty: 1,
+      spec: "waga pod zbiornikiem (kryterium MASY!), zdalne zawory nap/vent/zrzut, SOP z korektami audytu", mass_g: null, supplier: "budowa wlasna" }
+  - { id: 6300, name: "Wyrzutnia 12 m", status: SPEC, qty: 1,
+      spec: "dluga wyrzutnia wg zalecenia SpaceForest (30 m/s z szyny)", mass_g: null, supplier: TBD }

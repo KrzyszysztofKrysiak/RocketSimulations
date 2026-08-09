@@ -18,6 +18,9 @@ def main(argv: list[str] | None = None) -> int:
     lj.add_argument("params_path")
     lj.add_argument("--repo", default=".")
     lj.add_argument("--out", default="public/data/sim")
+    ps = sub.add_parser("port-sensitivity", help="raport wrazliwosci portu (Faza 2)")
+    ps.add_argument("params_path")
+    ps.add_argument("--out", default="docs/Engineering-Reports/PORT_SENSITIVITY.md")
     args = parser.parse_args(argv)
 
     if args.cmd == "feed-report":
@@ -32,6 +35,17 @@ def main(argv: list[str] | None = None) -> int:
         params = Params.load(args.params_path)
         path = write_dashboard(params, args.repo, args.out)
         print(f"zapisano: {path}")
+        return 0
+    if args.cmd == "port-sensitivity":
+        from pathlib import Path
+
+        from .ballistics.port_sensitivity import report_md, sweep
+
+        params = Params.load(args.params_path)
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(report_md(sweep(params)), encoding="utf-8")
+        print(f"zapisano: {out}")
         return 0
     return 2
 

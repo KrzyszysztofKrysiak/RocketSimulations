@@ -1,0 +1,12 @@
+meta: { category: airframe, updated: 2026-08-09 }
+items:
+  - { id: 1100, name: "Nose cone (lambda=5, 320 mm)", status: DESIGN, qty: 1,
+      spec: "ogive 320 mm, OD 64; material TBD (kompozyt/druk)", mass_g: null, supplier: TBD }
+  - { id: 1200, name: "Kadlub CFRP", status: DESIGN, qty: 1,
+      spec: "twill 2x2 200 g/m2 + epoksyd, scianka 2 mm, 8 warstw wg maila; dlugosc wg decyzji R1", mass_g: null, supplier: "laminowanie wlasne" }
+  - { id: 1300, name: "Boattail 64->60 mm", status: DESIGN, qty: 1,
+      spec: "kat < 7 stopni", mass_g: null, supplier: TBD }
+  - { id: 1400, name: "Stateczniki x4", status: DESIGN, qty: 4,
+      spec: "Cr 85 / Ct 20 / b 52 / skos 45; kompozyt 2,5-3 mm; wspolosiowosc +-0,1 stopnia (R6!)", mass_g: null, supplier: TBD }
+  - { id: 1500, name: "Wregi strukturalne", status: DESIGN, qty: 3,
+      spec: "montaz through-the-wall statecznikow; material TBD", mass_g: null, supplier: TBD }

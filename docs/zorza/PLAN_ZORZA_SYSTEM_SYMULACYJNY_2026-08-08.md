@@ -1,6 +1,6 @@
 # PLAN WSTĘPNEJ IMPLEMENTACJI SYSTEMU SYMULACYJNEGO ZORZA
 
-Wersja: 2026-08-08-F (E + sekcja 0: STAN IMPLEMENTACJI — Fazy 0+1 zmergowane, cross-checki z audytu RocketSimulations, wytyczne Fazy 2; raport implementacyjny `~/RAPORT_IMPLEMENTACYJNY_ZORZA_2026-08-08.md`) (po audycie inżynierskim i audycie wykonalności; poprawki naniesione — patrz „Zapis audytu" na końcu). Dokument definiuje strukturę nowego repozytorium (nazwa do nadania przez właściciela), architekturę obliczeniową, tor bezpieczeństwa, mechanizm generowania pakietów inżynierskich oraz fazy wdrożenia. Wszystkie liczby pochodzą z ustaleń sesji 2026-08-08 dla rakiety hybrydowej ZORZA (parafina/N2O, Politechnika Rzeszowska).
+Wersja: 2026-08-08-G (F + KONSOLIDACJA torów: sekcja 9 „Tor WWW" scala audyt i handoff sesji Grok z backlogiem landinga; stan implementacji rozszerzony o PR #3 — zakładka SIMULATION i PR #4 — landing po sesji Grok; lustro RocketSimulations jako PR do repo właściciela) (po audycie inżynierskim i audycie wykonalności; poprawki naniesione — patrz „Zapis audytu" na końcu). Dokument definiuje strukturę nowego repozytorium (nazwa do nadania przez właściciela), architekturę obliczeniową, tor bezpieczeństwa, mechanizm generowania pakietów inżynierskich oraz fazy wdrożenia. Wszystkie liczby pochodzą z ustaleń sesji 2026-08-08 dla rakiety hybrydowej ZORZA (parafina/N2O, Politechnika Rzeszowska).
 
 ---
 
@@ -12,6 +12,9 @@ Wersja: 2026-08-08-F (E + sekcja 0: STAN IMPLEMENTACJI — Fazy 0+1 zmergowane, 
 | Faza 1 — właściwości N2O, zbiornik statyczny, linia, wtryskiwacz SPI+Dyer, raport XLSX, CLI | ✅ zrobione | 32 testy; CLI odtwarza punkt pracy sesji: p_sat 50,53 bar → 49,75 bar przed wtryskiem → dp/Pc 0,42 → pole 10,78 mm² w paśmie SPI–Dyer |
 | Cross-checki z audytu RocketSimulations (Wagner p_sat, dysza izentropowa, Barrowman) + szablony operacyjne + D-008 | ✅ zrobione | PR #2 zmergowany; **41 testów łącznie**, tor `verify/` liczy bez importu `zorza_sim` |
 | Pliki koordynacyjne (decyzje, ryzyka, zakupy, BOM ze statusami, kampania prób) | ✅ zrobione | `docs/decisions.md` D-001–D-008 + 4 otwarte · `docs/risks.yaml` R1–R9 · `procurement/orders.yaml` Z-001–Z-006 · `bom/3000` z dyszą FROZEN · `static-test/ENG-A/` |
+| Zakładka `/simulation` na landingu (konsola: przekrój rakiety ze statusami BOM, budżet ciśnień, fazy, rejestry) + generator `landing_json.py` | ✅ zrobione | PR #3; dane WYŁĄCZNIE z `public/data/sim/dashboard.json` (`make landing-data`); techniczne szaro-czarne tło (decyzja usera) |
+| Tor WWW — sesja Grok (SEO, lazy routes, strony prawne, CTA) + kontynuacja (glassmorphism Technology, RODO w formularzu, porządki) | ✅ zrobione | PR #4; audyt i handoff w `docs/` repo; szczegóły sekcja 9 |
+| Lustro `RocketSimulations` (symulator standalone + dokumentacja) | ⏳ czeka na właściciela | fork `PadraigShiverse/RocketSimulations` → PR #1 do `KrzyszysztofKrysiak/RocketSimulations` (403 na push bezpośredni) |
 | Fazy 2–7 | 🔜 następne | Faza 2 wg wytycznych audytu (tabela faz, wiersz 2) |
 
 Audyt repo kontekstowego `KrzyszysztofKrysiak/RocketSimulations`: `~/AUDYT_ROCKETSIMULATIONS_2026-08-08.md` — werdykt „**nie scalać, kanibalizować punktowo**"; ustalenia utrwalone w `verify/validity.md` §7, żeby przyszłe sesje nie audytowały tego samego drugi raz. Landing działa lokalnie (`npm run dev`, :5173). Szczegóły: `~/RAPORT_IMPLEMENTACYJNY_ZORZA_2026-08-08.md`.
@@ -496,6 +499,23 @@ Plan: system liczy wszystkie trzy warianty z jednego przełącznika w `params/` 
 **R7 — Licencja nowego repo.** Decyzja przed pierwszym commitem: jeśli portowany będzie kod Quivera (np. `render.py`, `simplify_step.py`) — CERN-OHL-S-2.0 dla całości; jeśli tylko wzorce i schematy (rekomendowane) — dowolność, np. kod Apache-2.0 + dokumentacja CC-BY-SA + pliki sprzętowe CERN-OHL-S-2.0. Kod PartMode w żadnym wariancie nie trafia do repo (AGPL-3.0).
 
 **R8 — Atest stopu komory i CFRP kadłuba.** Bez atestu 6061-T6 wartości SF w `verify/` są warunkowe; laminat 2 mm/8 warstw wymaga potwierdzenia sztywności do modułu aeroelastycznego; materiał i grubość stateczników (wymagane do flutteru) do uzupełnienia w `params/` — wpisy w rejestrze założeń z terminem zamknięcia przed Fazą 4.
+
+---
+
+## 9. Tor WWW (landing) — konsolidacja z sesją Grok (2026-08-08)
+
+Źródła: `docs/AUDIT_LANDING_ZORZA_2026-08-08.md` (audyt Groka, ocena wyjściowa ~3,5/10: main JS 1,45 MB, SEO bliskie zeru, słabe CTA, braki RODO i dostępności) oraz `docs/HANDOFF_LANDING_CLAUDE_2026-08-08.md`. Tor WWW biegnie równolegle do faz inżynierskich i NIE blokuje ścieżki krytycznej wtryskiwacz→zimny przepływ→próba statyczna.
+
+**Zrobione (PR #4, dwa commity: sesja Grok + kontynuacja):** meta/OG/JSON-LD + robots + sitemap; leniwe trasy; strony /privacy i /terms; podwójne CTA i lepki przycisk Dołącz; sekcja Projects; Technology bez twardego `#050a10` z panelem liquid glass wzorem TeamTeaser; Partners bez czarnej belki; TeamTeaser przed Partners; obowiązkowy checkbox RODO w formularzu z linkiem do polityki; sync `html[lang]` z przełącznikiem języka; usunięte martwe `firebase.js`; naprawiony `deploy.sh`; deduplikacja `events` w słownikach; techniczne tło `/simulation`.
+
+**Reguły wizualne (feedback usera, obowiązują):** tło Home = `AuroraBackground` WebGL (nie CSS); zero twardych czarnych cięć między sekcjami; wzorzec dobrego panelu = glass TeamTeaser; `/simulation` = szaro-czarne techniczne tło z siatką.
+
+**Backlog toru WWW (priorytetowo):**
+1. Wydajność: three.js poza ścieżką krytyczną landingu (`manualChunks`/dynamiczny import scen 3D), pomiar Core Web Vitals po zmianach (progi „Good" p75 z audytu §2.1).
+2. SEO: prerender 4–5 tras marketingowych (audyt §4.3.4); tytuły dynamiczne przez `usePageMeta` na wszystkich stronach.
+3. CRO: KPI z audytu §5.3, audio wyłącznie opt-in, przegląd lejka /register.
+4. Dostępność: checklist WCAG 2.2 AA z audytu §2.4 (fokus, kontrasty, `prefers-reduced-motion` wszędzie).
+5. Sekcja Misja (plan §6.2) i RocketExplorer (§6.3) — po Fazie 5a/7 toru inżynierskiego.
 
 ---
 
