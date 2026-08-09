@@ -8,6 +8,7 @@ dependencies = [
     "pydantic>=2.7",
     "PyYAML>=6.0",
     "CoolProp>=6.6",
+    "cea>=3.3",
     "openpyxl>=3.1",
 ]
 

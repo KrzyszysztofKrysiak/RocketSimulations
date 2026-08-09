@@ -56,8 +56,21 @@ def test_odwrotnosc_area_mdot(params):
     assert (m_back / m).to("dimensionless").magnitude == pytest.approx(1.0, rel=1e-9)
 
 
-def test_hem_jawnie_niezaimplementowany(params):
-    rho = n2o.rho_liquid(params.tank.temperature_initial)
-    with pytest.raises(NotImplementedError):
-        mdot_through(params.injector.total_area, Q_(49.7, "bar"), Q_(35, "bar"),
-                     rho, 0.65, "hem", 1.15)
+def test_d_kierunek_modeli_dwufazowych(params):
+    """Plan, Faza 1 pkt (d) zrealizowany w Fazie 2: mdot_HEM < mdot_NHNE < mdot_SPI
+    dla wlotu nasyconego (vapak)."""
+    from zorza_sim.feed.injector import mdot_hem, mdot_nhne
+
+    a = params.injector.total_area
+    t0 = params.tank.temperature_initial
+    rho = n2o.rho_liquid(t0)
+    p_up, p_down = Q_(50.4, "bar"), Q_(35.0, "bar")  # tuz pod p_sat(20C)=50.53
+    m_spi = mdot_through(a, p_up, p_down, rho, 0.62, "spi", 1.15)
+    m_hem = mdot_hem(a, t0, p_up, p_down, 0.62)
+    m_nhne = mdot_nhne(a, t0, p_up, p_down, 0.62)
+    assert m_hem.magnitude < m_nhne.magnitude < m_spi.magnitude
+    # NHNE ~ srednia SPI/HEM przy k=1 (wlot nasycony)
+    assert m_nhne.magnitude == pytest.approx(
+        0.5 * (m_spi.magnitude + m_hem.magnitude), rel=0.05)
+    # skala strat dwufazowych w rozsadnym pasmie
+    assert 0.35 <= m_hem.magnitude / m_spi.magnitude <= 0.95

@@ -1,0 +1,38 @@
+# Tabela referencyjna CEA: parafina C50H102 + N2O(g) — linia UKZN.
+# Zrodla: Balmogim 2017 (Phoenix-1B, rys. 3.19 — dane wektorowe /0.90),
+# Genevieve 2013 (Tab. E.2/F.1), kotwice tabelaryczne zgodnosc <0.1%.
+# Wejscie CEA: paliwo C50H102 dHf=-1438.2 kJ/mol @298K; N2O gaz @298K
+# (dHf +82.05 kJ/mol); rownowaga, IAC. Tolerancja testu: +-2%.
+# Backend zwalidowany 2026-08-09: najgorszy blad c* 0.17%, Tc +3.1 K, CF 1e-4.
+
+fuel:
+  formula: { C: 50.0, H: 102.0 }
+  molecular_weight: 703.35
+  enthalpy_kj_mol: -1438.2
+  temperature_k: 298.15
+oxidizer:
+  formula: { N: 2.0, O: 1.0 }
+  molecular_weight: 44.013
+  enthalpy_kj_mol: 82.05
+  temperature_k: 298.15
+
+cstar_at_30bar:   # O/F -> c* [m/s] (teoretyczne, 100%)
+  3.0: 1368
+  3.5: 1438
+  4.0: 1498
+  4.5: 1541
+  5.0: 1572
+  5.5: 1593
+  6.0: 1608
+  6.5: 1615
+  7.0: 1616
+  7.5: 1613
+  8.0: 1606
+
+anchors:
+  tc_of6_40bar_k: 3211.2        # Genevieve Tab. E.2
+  cf_of6_40bar_eps551: 1.5037   # rozprezenie do 1.01325 bar
+  isp_sl_of6_40bar_s: 246.7
+  cstar_peak_of_range: [6.8, 7.0]
+
+tolerance_rel: 0.02

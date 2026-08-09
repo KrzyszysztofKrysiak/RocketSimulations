@@ -1,0 +1,8 @@
+# Kolejnosc montazu (zrodlo krokow dla bom.json / BuildGuideProfile i docs/Manufacturing)
+steps:
+  - { step: 1, title: "Plyta wtryskiwacza -> denko sekcji zaworowej", refs: [3220], tools: "klucz dynamometryczny", note: "uszczelnienia PTFE od strony goracej (analiza §komora)" }
+  - { step: 2, title: "Ablator sekcji wstepnej i dopalania w komore", refs: [3520, 3510], tools: "", note: "3-4 mm; luz 1 mm to NIE izolacja" }
+  - { step: 3, title: "Ziarno w tulei -> komora", refs: [3410, 3510], tools: "", note: "kontrola masy i geometrii przed zabudowa" }
+  - { step: 4, title: "Dysza FROZEN -> sekcja dyszy", refs: [3610, 3510], tools: "", note: "POMIAR gardzieli przed montazem (A-EROZJA)" }
+  - { step: 5, title: "Linia utleniacza: zbiornik -> zawor -> wtryskiwacz", refs: [3110, 3210, 3230, 3220], tools: "", note: "promienie giecia >= 3xOD; zero smarow weglowodorowych" }
+  - { step: 6, title: "Proba hydro komory z denkami", refs: [3510], tools: "pompa hydro", note: "68 bar; PRZED pierwsza proba goraca" }

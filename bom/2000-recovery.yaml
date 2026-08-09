@@ -1,0 +1,8 @@
+meta: { category: recovery, updated: 2026-08-09 }
+items:
+  - { id: 2100, name: "Odzysk: drogue + glowny", status: DESIGN, qty: 1,
+      spec: "dwustopniowy; dobor czasz wg analizy (opadanie <9 m/s glowny); upakowanie w ID 60 mm", mass_g: null, supplier: TBD }
+  - { id: 2200, name: "Ladunki wyrzutowe spadochronu", status: SPEC, qty: 2,
+      spec: "separacja + wyrzut; CO2 lub pirotechnika wg regulaminu zawodow", mass_g: null, supplier: TBD }
+  - { id: 2300, name: "Elektronika odzysku (2x altimetr)", status: SPEC, qty: 1,
+      spec: "redundancja; modele akceptowane na IREC; uzbrajanie z zewnatrz", mass_g: null, supplier: TBD }

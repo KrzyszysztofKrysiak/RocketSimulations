@@ -45,3 +45,20 @@ ODWRÓCONY werdykt stabilności — utrwalone testem negatywnym
 (z ich stałych wychodzi 10,6 s); procedura tankowania po ciśnieniu zamiast
 masy (ich dossier 3,0 kg / 5,8 l = 517 kg/m³ > ρ_kryt — ta sama pułapka,
 którą nasz limit D-003 jawnie zamyka).
+
+## 8. Walidacja literaturowa Fazy 2 (2026-08-09)
+
+Dane źródłowe z proweniencją: `verify/validation-data/*.yaml`; pełny research:
+`docs/DANE_WALIDACYJNE_FAZA2_2026-08-09.md`. Testy:
+`sim/tests/test_validation_literature.py`.
+
+| Moduł | Referencja | Wynik |
+|---|---|---|
+| Termochemia CEA | tabela UKZN C50H102+N2O (11 pkt O/F, 2 kotwice) | **c* maks. błąd 0,17%** (DoD ±2%); Tc +3,1 K; CF 1e-4 |
+| Wtryskiwacz NHNE | Waxman #3, fig. 3.11 (7 pkt + plateau) | **+1,3…+4,8%** w reżimie roboczym; za progiem krytycznym znany nadmiar NHNE ≤ +15,4% (pilnowany sufit) |
+| Blowdown równowagowy | ZK Test 1 (p(t), m(t), LRO) | p0 −3,8%; **bias +7…+16% w stałym kierunku** = klasa EQ wg Zimmermana (10–15%); LRO +33% (spójne z czynnikiem CdA 1,67 u Zimmermana — NHNE z fizycznym CdA niedoszacowuje wypływu na tym rigu) |
+| Regresja | pasmo Grosse–Stanford ±20% | obie korelacje przy SZYBKIEJ krawędzi (5,4–6,2 s) → **wolna krawędź 11 s bez oparcia; D-004 wzmocnione** |
+| Flooding | 650 kg/(m²·s) (Peregrine) | Gox₀ = 489 = 75% limitu → **port 27 mm dopuszczalny** |
+
+Poprawka wag NHNE (błąd drukarski w oryginale Dyera) — nasza implementacja
+używa formy poprawionej (Solomon 2011, Waxman r. 2.76): k/(1+k)·SPI + 1/(1+k)·HEM.

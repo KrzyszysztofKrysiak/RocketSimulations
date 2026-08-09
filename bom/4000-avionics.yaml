@@ -1,0 +1,6 @@
+meta: { category: avionics, updated: 2026-08-09 }
+items:
+  - { id: 4100, name: "Awionika + zasilanie", status: DESIGN, qty: 1,
+      spec: "sekcja 150 mm; telemetria + zasilanie zaworu glownego (D-004 wariant c!)", mass_g: null, supplier: TBD }
+  - { id: 4200, name: "Tracker GPS", status: SPEC, qty: 1,
+      spec: "wymog zawodow; niezalezny od telemetrii", mass_g: null, supplier: TBD }

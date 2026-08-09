@@ -1,0 +1,30 @@
+# Regresja parafiny — korelacje literaturowe (werdykt weryfikatora:
+# pasmo przedzialowe, NIE punktowe; zamkniecie ostateczne = proba statyczna).
+# Jednostki wszedzie: r [m/s] = a * (Gox [kg/m2/s])^n.
+
+stanford_n2o:      # Karabeyoglu (AA284a L10; McCormick 2005; Jens 2016 Tab.7)
+  a: 1.55e-4
+  n: 0.50
+  fluid: N2O
+  note: "linia Peregrine; formalny zakres kalibracji Gox niepublikowany"
+
+grosse_n2o:        # Grosse AIAA 2009-5113 (via Genevieve 2013 Tab. 3.1; arXiv 2302.06725)
+  a: 1.32e-4
+  n: 0.555
+  fluid: N2O
+  note: "lab 60 mm, >60 odpalen; zakres Gox za paywallem"
+
+sp1a_gox:          # Karabeyoglu et al. JPP 20(6) 2004, Eq.(2) — TLEN, nie N2O
+  a: 1.17e-4
+  n: 0.62
+  fluid: GOX
+  gox_range_mean: [74, 369]        # kg/m2/s (Tabela 2)
+  gox_range_initial_max: 1027
+
+flooding:
+  limit_kg_m2_s: 650               # Peregrine ground tests (AIAA 2012-4017,
+                                   # cyt. Fraters&Cervone JPP 32(4) 2016):
+                                   # "no stable combustion above 650"
+  zorza_gox0: 489                  # port ID 27 mm @ 0.28 kg/s = 75% limitu
+
+band_rel_tol: 0.20                 # pasmo [grosse..stanford] ±20% (werdykt)
