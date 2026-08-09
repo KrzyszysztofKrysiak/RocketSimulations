@@ -1,0 +1,86 @@
+# Rejestr zalozen (plan sekcja 5.3). Kazde zalozenie ma wlasciciela i status:
+# otwarte | zweryfikowane | zamkniete_proba. Nic z tej listy nie znika — najwyzej
+# zmienia status z odwolaniem do zrodla albo logu proby.
+
+- id: A-REG
+  tresc: >
+    Wspolczynniki regresji parafiny r = a * Gox^n nieznane; obwiednia czasu
+    wypalenia 6-11 s. Wymagane min. 2 publikacje, ktorych zakres Gox obejmuje
+    zakres misji ~150-490 kg/(m2*s); Gox0 ~ 489 przy gornej granicy zrodel
+    i blisko limitu zalewania (flooding).
+  wplyw: bilans paliw; asercja "utleniacz nie przezywa paliwa"; czas palenia
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: przeglad literatury przed Faza 2 + proba statyczna (Faza 6)
+
+- id: A-VISC
+  tresc: >
+    Tabela lepkosci cieczy N2O w sim/zorza_sim/props/n2o.py jest ROBOCZA
+    (CoolProp nie ma modelu transportowego dla N2O). Wartosci do potwierdzenia
+    zrodlem ESDU 91022 / IHS; testy trzymaja szerokie pasmo 0.05-0.08 mPa*s.
+  wplyw: "Reynolds i strata tarcia linii (wplyw maly: dp_rury ~ 0.1 bar/m)"
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: przypiecie zrodla + zawezenie pasma testu
+
+- id: A-CD
+  tresc: >
+    Cd wtryskiwacza przyjete 0.60-0.65 (ostra krawedz, L/d>=4). Rzeczywiste Cd
+    nieznane do kalibracji zimnym przeplywem (woda, potem N2O).
+  wplyw: pole wtryskiwacza; wkladki wymienne 3.5-4.1 mm / 7x1.40
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: zimny przeplyw (Faza 6, pierwszy log ENG-A)
+
+- id: A-EROZJA
+  tresc: >
+    Material dyszy TBD; erozja gardzieli dDt/dt nieznana. Dysza zamrozona
+    i wykonana — erozja zmienia At, Pc(t) i ciag, moze byc nieodwracalna.
+  wplyw: punkt pracy; powtarzalnosc miedzy probami
+  status: otwarte
+  wlasciciel: wlasciciel projektu (dane od wykonawcy dyszy)
+  zamkniecie: material od wykonawcy + pomiar Dt przed/po kazdej probie
+
+- id: A-PORT
+  tresc: >
+    Przelot dolnego portu SAE-6 przyjety 7.5 mm, K=0.8 (wlot+wylot).
+    Do potwierdzenia u wykonawcy zbiornika; analiza zaleca SAE-8 na dolnej
+    dennicy u przyszlego wykonawcy.
+  wplyw: strata miejscowa przed linia; najszybszy punkt ukladu (~8 m/s)
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: rysunek zbiornika od wykonawcy
+
+- id: A-LINIA-1F
+  tresc: >
+    Model linii jest jednofazowy. Dla vapak (ciecz nasycona) jest optymistyczny:
+    kazdy spadek cisnienia = odparowanie. Raport marginesow jawnie to pokazuje
+    (margines <= 0 wszedzie). Decyzja doladowanie vs vapak otwarta (R-DOL).
+  wplyw: rzeczywisty mdot przy vapak nizszy; wymiarowanie Dyer czesciowo to lapie
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: model dwufazowy linii (Faza 2) albo decyzja o doladowaniu
+
+- id: A-REG-ROZJAZD
+  tresc: >
+    Audyt RocketSimulations (2026-08-08): w ich repo funkcjonuja DWA rozne "a"
+    prawa regresji, oba ze statusem "confirmed" — 0.155e-3 (confirmed_params.yaml)
+    i 9.39e-5 (orzel7.json), rozjazd 1,65x niewyjasniony. To dodatkowy dowod,
+    ze a,n sa NIEZNANE (A-REG) i status "confirmed" bez zrodla to naduzycie.
+    Ich a=0.155e-3 daje web 14 mm w 6,2 s = szybka krawedz naszej obwiedni 6-11 s.
+  wplyw: bilans paliw, asercja "utleniacz nie przezywa paliwa"
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: jak A-REG (2 publikacje z pokryciem Gox + proba statyczna)
+
+- id: A-TERMO-RS
+  tresc: >
+    Tabele c*/Tc/gamma(O/F) z RocketSimulations core/propellant_db.py:95-101 to
+    dane BEZ POCHODZENIA (Tc przy O/F=4 = 2500 K podejrzanie niskie; korekta
+    ^0.015 ad hoc). ZAKAZ uzycia w torze prawdy przed zderzeniem z prawdziwym
+    CEA w Fazie 2. Ich sciezka CEA nigdy nie dzialala (zla sygnatura
+    add_new_fuel, nieistniejace get_Pambient — thermochemistry.py:120,193).
+  wplyw: c*, temperatura spalania, punkt pracy Fazy 2
+  status: otwarte
+  wlasciciel: zespol napedu
+  zamkniecie: walidacja backendem cea (PyPI) w Fazie 2

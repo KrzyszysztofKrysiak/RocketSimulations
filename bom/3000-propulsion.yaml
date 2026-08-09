@@ -1,0 +1,88 @@
+# BOM 3000 — naped. Pole `status` to JEDYNE zrodlo prawdy statusu czesci
+# (FROZEN | DESIGN | SPEC | ORDERED | BUILT | TESTED); UI moze je tylko lustrzanie
+# wyswietlac. Konwencja ID: 4 cyfry = prefiks pliku STEP = etykieta CAD = id w symulacji.
+
+meta:
+  category: propulsion
+  updated: 2026-08-08
+
+items:
+  - id: 3110
+    name: "Zbiornik utleniacza N2O"
+    status: SPEC
+    qty: 1
+    spec: "wariant wg D-OPEN-R1; MEOP 85 bar; relief < MEOP; dolny port SAE-8 (zalecenie analizy)"
+    mass_g: null
+    supplier: "TBD (Z-004)"
+
+  - id: 3210
+    name: "Zawor glowny utleniacza"
+    status: SPEC
+    qty: 1
+    spec: "Kv >= 2.0, pelnoprzelotowy, aktywnie zamykalny w locie, uszczelnienia zgodne z N2O"
+    mass_g: null
+    supplier: "JTW (Z-001)"
+
+  - id: 3220
+    name: "Plyta wtryskiwacza shower-head"
+    status: DESIGN
+    qty: 1
+    spec: "7 x 1.40 mm (pole 10.78 mm2), L/d >= 4, wlot ostry, stal nierdzewna; wkladki wymienne"
+    mass_g: null
+    supplier: "warsztat"
+
+  - id: 3230
+    name: "Linia utleniacza"
+    status: SPEC
+    qty: 1
+    spec: "rurka 1/2\" x 0.049\" 316L (alt. 12x1), L ~1.5 m, promienie giecia >= 3xOD, filtr 100 um"
+    mass_g: null
+    supplier: "JTW (Z-001)"
+
+  - id: 3310
+    name: "Urzadzenie bezpieczenstwa zbiornika (relief/burst disc)"
+    status: SPEC
+    qty: 1
+    spec: "nastawa 78 bar (< MEOP 85); przelot >= 6 mm (wymog zawodow)"
+    mass_g: null
+    supplier: "TBD"
+
+  - id: 3410
+    name: "Ziarno parafinowe"
+    status: DESIGN
+    qty: 1
+    spec: "OD55/ID27/L250 WSTEPNE (rewizja portu w Fazie 2); parafina + ~1% sadzy (rekomendacja analizy)"
+    mass_g: 415
+    supplier: "odlew wlasny (Z-003)"
+
+  - id: 3510
+    name: "Komora spalania — rura"
+    status: SPEC
+    qty: 1
+    spec: "Al 6061-T6/6082-T6 ID57/OD60, ATEST stopu, proba hydro 68 bar z denkami"
+    mass_g: null
+    supplier: "TBD (Z-005)"
+
+  - id: 3520
+    name: "Ablator komory wstepnej i dopalania"
+    status: SPEC
+    qty: 2
+    spec: "3-4 mm, fenol-celuloza/fenol-krzemionka/EPDM+krzemionka; ID po zabudowie ~49-50 mm"
+    mass_g: null
+    supplier: "TBD (Z-006)"
+
+  - id: 3610
+    name: "Dysza de Lavala"
+    status: FROZEN
+    qty: 1
+    spec: "WYKONANA: wejscie 25 mm (stozek 12 mm), gardziel 13 mm, wylot 32 mm (stozek 41 mm), eps 6.05; material TBD u wykonawcy (A-EROZJA); pomiar Dt przed/po kazdej probie"
+    mass_g: null
+    supplier: "wykonane"
+
+  - id: 3710
+    name: "Zaplonniki"
+    status: DESIGN
+    qty: 2
+    spec: "redundantne; TBD w Fazie 2"
+    mass_g: null
+    supplier: TBD

@@ -1,0 +1,108 @@
+# ZORZA-MK1 — JEDYNE zrodlo prawdy parametrow projektu.
+# Kazda wielkosc fizyczna MUSI miec jednostke (loader odrzuca gole liczby).
+# Wielkosci POCHODNE nie sa wejsciami — trzymane wylacznie jako wartosci odniesienia testow.
+# Plan: ~/PLAN_ZORZA_SYSTEM_SYMULACYJNY_2026-08-08.md (wersja E), sekcja 2.1.
+
+meta:
+  vehicle: ZORZA-MK1
+  revision: 2026-08-08-E
+  status_notes:
+    - "Dysza ZAMROZONA (wykonana)"
+    - "Wspolczynniki regresji r=a*Gox^n DO WERYFIKACJI zrodlami i proba statyczna"
+    - "Konfiguracja nominalna NIE przechodzi asercji 'utleniacz nie przezywa paliwa' — trojwybor w Fazie 2"
+
+environment:
+  ambient_temperature: 20 degC
+  ambient_pressure: 101.325 kPa
+  launch_site_elevation: 200 m          # TBD wg miejsca startu
+  rail_length: 12 m                     # dluga wyrzutnia wg zalecenia SpaceForest, TBD
+
+oxidizer_tank:
+  fluid: N2O
+  type: self_pressurizing               # vapak; wariant 'supercharged' = doladowanie He/N2 (decyzja otwarta)
+  od: 60 mm
+  length_max: 1900 mm
+  volume: 4.35 L
+  fill_mass_initial: 2.4 kg             # WSTEPNE; limit bezpieczny 2.45 kg (10% ullage @35 degC)
+  temperature_initial: 20 degC          # ZRODLO PRAWDY; cisnienie rownowagowe jest POCHODNA
+  pressure_reference: 50.53 bar         # POCHODNA p_sat(T0) wg CoolProp (Lemmon-Span); NIE wejscie
+  pressure_nominal: 65 bar              # sensowne TYLKO z doladowaniem (p_sat(31.4 degC))
+  meop: 85 bar
+  burst_design: 170 bar                 # SF 2.0 wzgledem MEOP — wystarcza TYLKO dla zbiornika metalowego
+  max_pad_temperature: 30 degC          # TWARDY limit tankowania/oczekiwania na wyrzutni
+  relief_device:
+    type: TBD                           # zawor bezpieczenstwa LUB plytka; OBOWIAZKOWA pozycja BOM 3310
+    set_pressure: 78 bar                # < MEOP; zalecane 1.15-1.20 x nominal
+  ports: SAE-6                          # dwustronny; dolny port = lokalne przewezenie (uwzglednione w linii)
+
+feed_line:
+  tube:
+    od: 12.7 mm                         # 1/2 cala
+    wall: 1.245 mm                      # 0.049 cala
+    id: 10.2 mm
+    length: 1.5 m                       # TBD po rozplanowaniu sekcji zaworowej
+    roughness: 1.5 um                   # rura ciagniona 316L
+    alternative: "metryczna 12x1 (ID 10.0 mm)"
+  main_valve:
+    kv_min: "2.0"                       # bezwymiarowe Kv [m3/h przy 1 bar]; MUSI byc aktywnie zamykalny w locie
+    in_flight_closable_evidence: static-test/ENG-A/valve-actuation-000.md   # sciezka do dowodu; brak pliku = asercja 5.2 nie przechodzi
+  filter:
+    rating: 100 um
+    kv: "4.0"                           # TBD z katalogu (JTW)
+  tank_port_restriction:
+    bore: 7.5 mm                        # przelot dolnego portu SAE-6 (do potwierdzenia u wykonawcy zbiornika)
+    k_local: "0.8"                      # wsp. oporu miejscowego (wlot+wylot portu)
+
+injector:
+  type: showerhead
+  holes: { count: 7, diameter: 1.40 mm }   # pole 10.78 mm2; przedzial projektowy sekcja 3 planu
+  cd_spi: [0.60, 0.65]
+  dyer_area_correction: "1.15"          # mnoznik POLA (+15%): Dyer/NHNE OBNIZA przeplyw wzgledem SPI
+  mdot_ox_design: 0.28 kg/s
+  inserts_replaceable: true
+  cold_flow_calibration_required: true  # OBOWIAZKOWA przed proba goraca
+  plate_material: "stal nierdzewna (gatunek TBD)"
+
+grain:
+  fuel: paraffin
+  density: 900 kg/m^3
+  od: 55 mm
+  id_initial: 27 mm
+  length: 250 mm
+  mass: 0.415 kg                        # POCHODNA geometrii (406 g z czystej parafiny 0.90) — do korekty przy odlewie
+  web: 14 mm
+  regression:
+    law: "r = a * Gox^n"
+    a: null                             # DO WERYFIKACJI; jednostka zalezna od n — konwencja w units.py
+    n: null
+    burn_time_envelope: [6 s, 11 s]     # niepewnosc wspolczynnikow
+    gox_initial_reference: 489 kg/(m^2*s)  # POCHODNA (0.28 / pole portu ID27); przy gornej granicy zrodel
+
+chamber:
+  case:
+    material: "Al 6061-T6 (atest stopu WYMAGANY)"
+    yield_strength_rt: 276 MPa
+    id: 57 mm
+    od: 60 mm
+    wall: 1.5 mm
+  pc_design: 35 bar
+  wall_temp_limit: 200 degC             # kryterium projektowe scianki
+  ablator: { thickness_min: 3 mm, thickness_max: 4 mm, sections: [pre_combustion, post_combustion], material: TBD }
+  hydro_test: 68 bar                    # 1.5 x 45 bar (skok zaplonowy)
+
+nozzle:                                 # ZAMROZONA, WYKONANA — zmiana wymaga jawnej decyzji wlasciciela
+  frozen: true
+  material: TBD                         # potrzebne do modelu erozji gardzieli
+  inlet_diameter: 25 mm
+  inlet_cone_length: 12 mm
+  throat_diameter: 13 mm
+  exit_diameter: 32 mm
+  exit_cone_length: 41 mm
+  expansion_ratio: "6.05"
+
+vehicle:
+  od: 64 mm
+  body_id: 60 mm
+  length_total: 2720 mm                 # przed decyzja o wydluzeniu pod odzysk / zbiornik-korpus (R1)
+  target_of: [4.0, 5.0]                 # punkt projektowy O/F wg analizy + rady SpaceForest
+  thrust_window: [600 N, 800 N]         # realne okno z ta dysza i vapak; 1500 N NIEOSIAGALNE
