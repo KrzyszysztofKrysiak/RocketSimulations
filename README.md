@@ -71,3 +71,11 @@ pochodzenia.
 i zakładką SIMULATION). To repo jest synchronizowanym lustrem rdzenia —
 zmiany inżynierskie robi się TAM, a tu trafiają przy kolejnych
 synchronizacjach. Ostatnia synchronizacja: **2026-08-08** (stan po PR #3).
+
+## Aplikacja ZORZA (system symulacyjny)
+
+Gotowa aplikacja desktopowa (Windows/macOS) z pełnym silnikiem obliczeniowym
+(CoolProp, CEA, CadQuery — bez instalowania Pythona) mieszka w prywatnym repo
+wydań: <https://github.com/PadraigShiverse/ZORZA-releases> (dostęp na
+zaproszenie). Zainstalowana raz, **aktualizuje się odtąd sama** przy każdym
+nowym wydaniu. Instrukcja pierwszej instalacji: README repo wydań.
